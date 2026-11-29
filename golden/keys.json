@@ -1,0 +1,1550 @@
+{
+ "dotenv": "# comment\nK_ONE=one-val\nexport K_TWO = 'two-val'\n  K_THREE=\"three-val\"\nK_FOUR=\nK_NOEQ\nK_QUOTE_MISMATCH=\"abc'\nexport  K_EXP = spaced value \n=nameless\nK_EQ=a=b=c\nK_SHORTQ=\"\n",
+ "from_spec": [
+  {
+   "env": {
+    "K_BOTH": "from-env",
+    "K_ENV_ONLY": "e1",
+    "K_FOUR": "env-wins-over-empty-file"
+   },
+   "file_present": true,
+   "fingerprints": [
+    "43d6d63b",
+    "8b5cc4df",
+    "7986b7a5",
+    "2eb9dc3f",
+    "9b432090",
+    "d72ebd1c",
+    "f9514fe3",
+    "8a331fdd",
+    "dac41268",
+    "037e1c80"
+   ],
+   "ids": [
+    "prov:K_BOTH:43d6d63b",
+    "prov:K_ENV_ONLY:8b5cc4df",
+    "prov:K_EQ:7986b7a5",
+    "prov:K_EXP:2eb9dc3f",
+    "prov:K_FOUR:9b432090",
+    "prov:K_ONE:d72ebd1c",
+    "prov:K_QUOTE_MISMATCH:f9514fe3",
+    "prov:K_SHORTQ:8a331fdd",
+    "prov:K_THREE:dac41268",
+    "prov:K_TWO:037e1c80"
+   ],
+   "missing": [
+    "K_NOEQ"
+   ],
+   "spec": {
+    "env": [
+     "K_ONE",
+     "K_TWO",
+     "K_THREE",
+     "K_FOUR",
+     "K_NOEQ",
+     "K_QUOTE_MISMATCH",
+     "K_EXP",
+     "K_EQ",
+     "K_SHORTQ",
+     "K_ENV_ONLY",
+     "K_BOTH"
+    ],
+    "file": "@FILE@"
+   }
+  },
+  {
+   "env": {
+    "K_BOTH": "from-env",
+    "K_ENV_ONLY": "e1",
+    "K_FOUR": "env-wins-over-empty-file"
+   },
+   "file_present": true,
+   "fingerprints": [
+    "43d6d63b",
+    "8b5cc4df",
+    "9b432090"
+   ],
+   "ids": [
+    "prov:K_BOTH:43d6d63b",
+    "prov:K_ENV_ONLY:8b5cc4df",
+    "prov:K_FOUR:9b432090"
+   ],
+   "missing": [],
+   "spec": {
+    "env_glob": [
+     "K_*"
+    ],
+    "file": "@FILE@"
+   }
+  },
+  {
+   "env": {
+    "K_BOTH": "from-env",
+    "K_ENV_ONLY": "e1",
+    "K_FOUR": "env-wins-over-empty-file"
+   },
+   "file_present": false,
+   "fingerprints": [],
+   "ids": [],
+   "missing": [
+    "K_ONE",
+    "NOPE"
+   ],
+   "spec": {
+    "env": [
+     "K_ONE",
+     "NOPE"
+    ],
+    "file": "@ABSENT@"
+   }
+  },
+  {
+   "env": {
+    "K_ENV_ONLY": "e1",
+    "K_FOUR": ""
+   },
+   "file_present": true,
+   "fingerprints": [
+    "00c72544",
+    "8b5cc4df",
+    "7986b7a5",
+    "2eb9dc3f",
+    "d72ebd1c",
+    "f9514fe3",
+    "8a331fdd",
+    "dac41268",
+    "037e1c80"
+   ],
+   "ids": [
+    "prov:K_BOTH:00c72544",
+    "prov:K_ENV_ONLY:8b5cc4df",
+    "prov:K_EQ:7986b7a5",
+    "prov:K_EXP:2eb9dc3f",
+    "prov:K_ONE:d72ebd1c",
+    "prov:K_QUOTE_MISMATCH:f9514fe3",
+    "prov:K_SHORTQ:8a331fdd",
+    "prov:K_THREE:dac41268",
+    "prov:K_TWO:037e1c80"
+   ],
+   "missing": [
+    "K_FOUR",
+    "K_NOEQ"
+   ],
+   "spec": {
+    "env": [
+     "K_ONE",
+     "K_TWO",
+     "K_THREE",
+     "K_FOUR",
+     "K_NOEQ",
+     "K_QUOTE_MISMATCH",
+     "K_EXP",
+     "K_EQ",
+     "K_SHORTQ",
+     "K_ENV_ONLY",
+     "K_BOTH"
+    ],
+    "file": "@FILE@"
+   }
+  },
+  {
+   "env": {
+    "K_ENV_ONLY": "e1",
+    "K_FOUR": ""
+   },
+   "file_present": true,
+   "fingerprints": [
+    "8b5cc4df"
+   ],
+   "ids": [
+    "prov:K_ENV_ONLY:8b5cc4df"
+   ],
+   "missing": [
+    "K_FOUR"
+   ],
+   "spec": {
+    "env_glob": [
+     "K_*"
+    ],
+    "file": "@FILE@"
+   }
+  },
+  {
+   "env": {
+    "K_ENV_ONLY": "e1",
+    "K_FOUR": ""
+   },
+   "file_present": false,
+   "fingerprints": [],
+   "ids": [],
+   "missing": [
+    "K_ONE",
+    "NOPE"
+   ],
+   "spec": {
+    "env": [
+     "K_ONE",
+     "NOPE"
+    ],
+    "file": "@ABSENT@"
+   }
+  }
+ ],
+ "scenarios": [
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    "K_B",
+    "K_C",
+    null,
+    0.0,
+    null,
+    null,
+    null,
+    null,
+    "K_A",
+    "K_B",
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 1,
+      "name": "K_A",
+      "ok": 1,
+      "state": "ok"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "ff492ef7",
+      "id": "p:K_B:ff492ef7",
+      "in_flight": 1,
+      "name": "K_B",
+      "ok": 1,
+      "state": "ok"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "26d46203",
+      "id": "p:K_C:26d46203",
+      "in_flight": 1,
+      "name": "K_C",
+      "ok": 0,
+      "state": "ok"
+     }
+    ]
+   ],
+   "ids": [
+    "p:K_A:8766b9cb",
+    "p:K_B:ff492ef7",
+    "p:K_C:26d46203"
+   ],
+   "missing": [],
+   "name": "rotation_lru",
+   "spec": {
+    "env": [
+     "K_C",
+     "K_A",
+     "K_B"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "wait_time"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 200
+    },
+    {
+     "op": "advance",
+     "seconds": 5
+    },
+    {
+     "name": "K_B",
+     "op": "release",
+     "retry_after": null,
+     "status": 200
+    },
+    {
+     "op": "advance",
+     "seconds": 5
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "status"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 2.0,
+      "fail": 1,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "ff492ef7",
+      "id": "p:K_B:ff492ef7",
+      "in_flight": 0,
+      "name": "K_B",
+      "ok": 0,
+      "state": "ok"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "26d46203",
+      "id": "p:K_C:26d46203",
+      "in_flight": 0,
+      "name": "K_C",
+      "ok": 0,
+      "state": "ok"
+     }
+    ],
+    0.0,
+    null,
+    "K_B",
+    null,
+    "K_C",
+    null,
+    [
+     {
+      "cooldown_left": 4.0,
+      "fail": 2,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "ff492ef7",
+      "id": "p:K_B:ff492ef7",
+      "in_flight": 1,
+      "name": "K_B",
+      "ok": 0,
+      "state": "ok"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "26d46203",
+      "id": "p:K_C:26d46203",
+      "in_flight": 1,
+      "name": "K_C",
+      "ok": 0,
+      "state": "ok"
+     }
+    ],
+    null,
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 50.0,
+      "fail": 3,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "ff492ef7",
+      "id": "p:K_B:ff492ef7",
+      "in_flight": 1,
+      "name": "K_B",
+      "ok": 0,
+      "state": "ok"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "26d46203",
+      "id": "p:K_C:26d46203",
+      "in_flight": 1,
+      "name": "K_C",
+      "ok": 0,
+      "state": "ok"
+     }
+    ],
+    null,
+    [
+     {
+      "cooldown_left": 50.0,
+      "fail": 3,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     },
+     {
+      "cooldown_left": 300.0,
+      "fail": 1,
+      "fingerprint": "ff492ef7",
+      "id": "p:K_B:ff492ef7",
+      "in_flight": 0,
+      "name": "K_B",
+      "ok": 0,
+      "state": "cooling"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "26d46203",
+      "id": "p:K_C:26d46203",
+      "in_flight": 1,
+      "name": "K_C",
+      "ok": 0,
+      "state": "ok"
+     }
+    ]
+   ],
+   "ids": [
+    "p:K_A:8766b9cb",
+    "p:K_B:ff492ef7",
+    "p:K_C:26d46203"
+   ],
+   "missing": [],
+   "name": "429_exponential_and_clamp",
+   "spec": {
+    "env": [
+     "K_C",
+     "K_A",
+     "K_B"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "wait_time"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "advance",
+     "seconds": 2
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "advance",
+     "seconds": 100
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": 50.0,
+     "status": 429
+    },
+    {
+     "op": "status"
+    },
+    {
+     "name": "K_B",
+     "op": "release",
+     "retry_after": 9999.0,
+     "status": 429
+    },
+    {
+     "op": "status"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    "K_A",
+    null,
+    null,
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 10,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     }
+    ]
+   ],
+   "ids": [
+    "p:K_A:8766b9cb"
+   ],
+   "missing": [],
+   "name": "429_many_in_a_row",
+   "spec": {
+    "env": [
+     "K_A"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "advance",
+     "seconds": 400
+    },
+    {
+     "op": "status"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    null,
+    "K_B",
+    null,
+    "K_C",
+    0.0,
+    null,
+    "inf",
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 1,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "dead"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 1,
+      "fingerprint": "ff492ef7",
+      "id": "p:K_B:ff492ef7",
+      "in_flight": 0,
+      "name": "K_B",
+      "ok": 0,
+      "state": "dead"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 1,
+      "fingerprint": "26d46203",
+      "id": "p:K_C:26d46203",
+      "in_flight": 0,
+      "name": "K_C",
+      "ok": 0,
+      "state": "dead"
+     }
+    ],
+    null
+   ],
+   "ids": [
+    "p:K_A:8766b9cb",
+    "p:K_B:ff492ef7",
+    "p:K_C:26d46203"
+   ],
+   "missing": [],
+   "name": "auth_kills_key",
+   "spec": {
+    "env": [
+     "K_C",
+     "K_A",
+     "K_B"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 401
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_B",
+     "op": "release",
+     "retry_after": null,
+     "status": 403
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "wait_time"
+    },
+    {
+     "name": "K_C",
+     "op": "release",
+     "retry_after": null,
+     "status": 401
+    },
+    {
+     "op": "wait_time"
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "acquire"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 5.0,
+      "fail": 1,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     }
+    ],
+    null,
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 10.0,
+      "fail": 2,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     }
+    ],
+    null,
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 20.0,
+      "fail": 3,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     }
+    ],
+    null,
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 40.0,
+      "fail": 4,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     }
+    ],
+    null,
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 60.0,
+      "fail": 5,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     }
+    ],
+    null,
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 60.0,
+      "fail": 6,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     }
+    ],
+    null
+   ],
+   "ids": [
+    "p:K_A:8766b9cb"
+   ],
+   "missing": [],
+   "name": "5xx_and_network_backoff",
+   "spec": {
+    "env": [
+     "K_A"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 0
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "advance",
+     "seconds": 100
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 503
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "advance",
+     "seconds": 100
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 0
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "advance",
+     "seconds": 100
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 503
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "advance",
+     "seconds": 100
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 0
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "advance",
+     "seconds": 100
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 503
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "advance",
+     "seconds": 100
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 1,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "ok"
+     }
+    ],
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 2,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "ok"
+     }
+    ],
+    "K_A",
+    null,
+    "K_A",
+    0.0
+   ],
+   "ids": [
+    "p:K_A:8766b9cb"
+   ],
+   "missing": [],
+   "name": "other_4xx_no_cooldown",
+   "spec": {
+    "env": [
+     "K_A"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 400
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 302
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 404
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "wait_time"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 2.0,
+      "fail": 1,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "cooling"
+     }
+    ],
+    null,
+    "K_A",
+    null,
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 1,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 1,
+      "state": "ok"
+     }
+    ],
+    "K_A",
+    null,
+    null,
+    5.0
+   ],
+   "ids": [
+    "p:K_A:8766b9cb"
+   ],
+   "missing": [],
+   "name": "success_clears_cooldown",
+   "spec": {
+    "env": [
+     "K_A"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "advance",
+     "seconds": 3
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 200
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 500
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "wait_time"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    null,
+    null,
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 2,
+      "state": "ok"
+     }
+    ],
+    "K_A",
+    null
+   ],
+   "ids": [
+    "p:K_A:8766b9cb"
+   ],
+   "missing": [],
+   "name": "double_release_floor",
+   "spec": {
+    "env": [
+     "K_A"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 200
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 200
+    },
+    {
+     "op": "status"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    "K_A",
+    "K_B",
+    "K_C",
+    null,
+    null,
+    null,
+    2.0,
+    null,
+    0.0,
+    null,
+    0.0
+   ],
+   "ids": [
+    "p:K_A:8766b9cb",
+    "p:K_B:ff492ef7",
+    "p:K_C:26d46203"
+   ],
+   "missing": [],
+   "name": "all_cooling_wait_min",
+   "spec": {
+    "env": [
+     "K_C",
+     "K_A",
+     "K_B"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "name": "K_A",
+     "op": "release",
+     "retry_after": null,
+     "status": 429
+    },
+    {
+     "name": "K_B",
+     "op": "release",
+     "retry_after": null,
+     "status": 500
+    },
+    {
+     "name": "K_C",
+     "op": "release",
+     "retry_after": 40.0,
+     "status": 429
+    },
+    {
+     "op": "wait_time"
+    },
+    {
+     "op": "advance",
+     "seconds": 3
+    },
+    {
+     "op": "wait_time"
+    },
+    {
+     "op": "advance",
+     "seconds": 100
+    },
+    {
+     "op": "wait_time"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    null,
+    "inf",
+    []
+   ],
+   "ids": [],
+   "missing": [
+    "NOPE"
+   ],
+   "name": "no_keys",
+   "spec": {
+    "env": [
+     "NOPE"
+    ]
+   },
+   "steps": [
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "wait_time"
+    },
+    {
+     "op": "status"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "ok"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "ff492ef7",
+      "id": "p:K_B:ff492ef7",
+      "in_flight": 0,
+      "name": "K_B",
+      "ok": 0,
+      "state": "ok"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "26d46203",
+      "id": "p:K_C:26d46203",
+      "in_flight": 0,
+      "name": "K_C",
+      "ok": 0,
+      "state": "ok"
+     },
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "2d711642",
+      "id": "p:UNRELATED:2d711642",
+      "in_flight": 0,
+      "name": "UNRELATED",
+      "ok": 0,
+      "state": "ok"
+     }
+    ],
+    "K_A",
+    "K_B",
+    "K_C",
+    "UNRELATED"
+   ],
+   "ids": [
+    "p:K_A:8766b9cb",
+    "p:K_B:ff492ef7",
+    "p:K_C:26d46203",
+    "p:UNRELATED:2d711642"
+   ],
+   "missing": [],
+   "name": "glob_and_dedupe",
+   "spec": {
+    "env": [
+     "K_A"
+    ],
+    "env_glob": [
+     "K_*",
+     "UNREL*"
+    ]
+   },
+   "steps": [
+    {
+     "op": "status"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    },
+    {
+     "op": "acquire"
+    }
+   ]
+  },
+  {
+   "environ": {
+    "EMPTY": "",
+    "K_A": "secret-a",
+    "K_B": "secret-b",
+    "K_C": "secret-c",
+    "UNRELATED": "x"
+   },
+   "expected": [
+    [
+     {
+      "cooldown_left": 0.0,
+      "fail": 0,
+      "fingerprint": "8766b9cb",
+      "id": "p:K_A:8766b9cb",
+      "in_flight": 0,
+      "name": "K_A",
+      "ok": 0,
+      "state": "ok"
+     }
+    ]
+   ],
+   "ids": [
+    "p:K_A:8766b9cb"
+   ],
+   "missing": [
+    "ABSENT",
+    "EMPTY"
+   ],
+   "name": "empty_and_missing_values",
+   "spec": {
+    "env": [
+     "K_A",
+     "EMPTY",
+     "ABSENT"
+    ]
+   },
+   "steps": [
+    {
+     "op": "status"
+    }
+   ]
+  }
+ ]
+}

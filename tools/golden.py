@@ -130,10 +130,159 @@ def gold_caps():
             "scenarios": [run_scenario(s) for s in scenarios()]}
 
 
+# ---------------------------------------------------------------- connector: keys
+def _inf(x):
+    return "inf" if x == float("inf") else round(x, 6)
+
+
+def run_keys_scenario(sc):
+    from smallh.connector.keys import KeyPool
+    t = [1000.0]
+    pool = KeyPool.from_spec("p", sc["spec"], environ=sc["environ"], clock=lambda: t[0])
+    held = {}
+    outs = []
+    for st in sc["steps"]:
+        op = st["op"]
+        if op == "acquire":
+            k = pool.acquire()
+            if k is not None:
+                held[k.name] = k
+            outs.append(k.name if k else None)
+        elif op == "release":
+            pool.release(held[st["name"]], st["status"], st.get("retry_after"))
+            outs.append(None)
+        elif op == "advance":
+            t[0] += st["seconds"]; outs.append(None)
+        elif op == "wait_time":
+            outs.append(_inf(pool.wait_time()))
+        elif op == "status":
+            outs.append([dict(x, cooldown_left=round(x["cooldown_left"], 6)) for x in pool.status()])
+    return dict(sc, expected=outs, missing=pool.missing, ids=[x["id"] for x in pool.status()])
+
+
+def keys_scenarios():
+    env3 = {"K_A": "secret-a", "K_B": "secret-b", "K_C": "secret-c", "UNRELATED": "x"}
+    A = lambda: {"op": "acquire"}
+    R = lambda n, s, ra=None: {"op": "release", "name": n, "status": s, "retry_after": ra}
+    W = {"op": "wait_time"}
+    ST = {"op": "status"}
+    ADV = lambda s: {"op": "advance", "seconds": s}
+    sp = {"env": ["K_C", "K_A", "K_B"]}
+    S = []
+    S.append({"name": "rotation_lru", "spec": sp, "environ": env3, "steps": [A(), A(), A(), A(), W, R("K_A", 200), ADV(5), R("K_B", 200), ADV(5), A(), A(), ST]})
+    S.append({"name": "429_exponential_and_clamp", "spec": sp, "environ": env3, "steps": [A(), R("K_A", 429), ST, W, ADV(1), A(), ADV(2), A(), R("K_A", 429), ST, ADV(100), A(), R("K_A", 429, 50.0), ST, R("K_B", 429, 9999.0), ST]})
+    S.append({"name": "429_many_in_a_row", "spec": {"env": ["K_A"]}, "environ": env3, "steps": sum([[A(), R("K_A", 429), ADV(400)] for _ in range(10)], []) + [ST]})
+    S.append({"name": "auth_kills_key", "spec": sp, "environ": env3, "steps": [A(), R("K_A", 401), A(), R("K_B", 403), A(), W, R("K_C", 401), W, ST, A()]})
+    S.append({"name": "5xx_and_network_backoff", "spec": {"env": ["K_A"]}, "environ": env3, "steps": sum([[A(), R("K_A", 503 if i % 2 else 0), ST, ADV(100)] for i in range(6)], [])})
+    S.append({"name": "other_4xx_no_cooldown", "spec": {"env": ["K_A"]}, "environ": env3, "steps": [A(), R("K_A", 400), ST, A(), R("K_A", 302), ST, A(), R("K_A", 404), A(), W]})
+    S.append({"name": "success_clears_cooldown", "spec": {"env": ["K_A"]}, "environ": env3, "steps": [A(), R("K_A", 429), ST, ADV(3), A(), R("K_A", 200), ST, A(), R("K_A", 500), A(), W]})
+    S.append({"name": "double_release_floor", "spec": {"env": ["K_A"]}, "environ": env3, "steps": [A(), R("K_A", 200), R("K_A", 200), ST, A(), A()]})
+    S.append({"name": "all_cooling_wait_min", "spec": sp, "environ": env3, "steps": [A(), A(), A(), R("K_A", 429), R("K_B", 500), R("K_C", 429, 40.0), W, ADV(3), W, ADV(100), W]})
+    S.append({"name": "no_keys", "spec": {"env": ["NOPE"]}, "environ": env3, "steps": [A(), W, ST]})
+    S.append({"name": "glob_and_dedupe", "spec": {"env": ["K_A"], "env_glob": ["K_*", "UNREL*"]}, "environ": env3, "steps": [ST, A(), A(), A(), A()]})
+    S.append({"name": "empty_and_missing_values", "spec": {"env": ["K_A", "EMPTY", "ABSENT"]}, "environ": dict(env3, EMPTY=""), "steps": [ST]})
+    return S
+
+
+DOTENV = """# comment
+K_ONE=one-val
+export K_TWO = 'two-val'
+  K_THREE="three-val"
+K_FOUR=
+K_NOEQ
+K_QUOTE_MISMATCH="abc'
+export  K_EXP = spaced value 
+=nameless
+K_EQ=a=b=c
+K_SHORTQ="
+"""
+
+
+def gold_keys():
+    from smallh.connector.keys import KeyPool
+    out = {"scenarios": [run_keys_scenario(s) for s in keys_scenarios()], "dotenv": DOTENV}
+    cases = []
+    allnames = ["K_ONE", "K_TWO", "K_THREE", "K_FOUR", "K_NOEQ", "K_QUOTE_MISMATCH", "K_EXP", "K_EQ", "K_SHORTQ", "K_ENV_ONLY", "K_BOTH"]
+    import tempfile
+    d = Path(tempfile.mkdtemp()) / ".env"
+    d.write_text(DOTENV + "K_BOTH=from-file\n", encoding="utf-8")
+    for env in ({"K_ENV_ONLY": "e1", "K_BOTH": "from-env", "K_FOUR": "env-wins-over-empty-file"}, {"K_ENV_ONLY": "e1", "K_FOUR": ""}):
+        for spec in ({"env": allnames, "file": str(d)}, {"env_glob": ["K_*"], "file": str(d)}, {"env": ["K_ONE", "NOPE"], "file": str(d) + ".absent"}):
+            pool = KeyPool.from_spec("prov", spec, environ=env)
+            cases.append({"env": env, "spec": dict(spec, file=("@FILE@" if spec.get("file") == str(d) else "@ABSENT@")) if "file" in spec else spec, "file_present": spec.get("file") == str(d),
+                          "ids": [x["id"] for x in pool.status()], "fingerprints": [x["fingerprint"] for x in pool.status()], "missing": pool.missing})
+    out["from_spec"] = cases
+    return out
+
+
+# ---------------------------------------------------------------- connector: providers
+def gold_providers():
+    from smallh.connector import providers as P
+    M1 = [{"role": "user", "content": "hi"}]
+    M2 = [{"role": "system", "content": "be brief"}, {"role": "user", "content": "q1"}, {"role": "assistant", "content": "a1"}, {"role": "user", "content": "q2"}, {"role": "tool", "content": "dropped?"}]
+    M3 = [{"role": "system", "content": "s1"}, {"role": "system", "content": "s2"}, {"role": "user", "content": "ünï 日本"}]
+    PARAMS = [{}, {"max_tokens": 100}, {"max_tokens": 100, "temperature": 0.2, "top_p": 0.9, "stop": ["x", "y"], "seed": 7}, {"temperature": None, "stop": "END", "seed": 0, "max_tokens": None}, {"unknown": 1, "temperature": 0}]
+    builds = []
+    for name, ad in P.ADAPTERS.items():
+        for base in ("https://api.example.test", "https://api.example.test/", "https://api.example.test/v1", "https://api.example.test/v1/"):
+            for msgs in (M1, M2, M3, []):
+                for prm in PARAMS:
+                    r = ad.build(base, "model-x", msgs, prm, "SECRET-TOKEN")
+                    builds.append({"adapter": name, "base_url": base, "model": "model-x", "messages": msgs, "params": prm, "secret": "SECRET-TOKEN",
+                                   "expected": {"url": r.url, "method": r.method, "headers": r.headers, "body": json.loads(r.body.decode())}})
+    ok = lambda o: json.dumps(o)
+    parses = []
+    def add(name, status, headers, body):
+        ad = P.ADAPTERS[name]
+        b = body.encode() if isinstance(body, str) else body
+        try:
+            r = ad.parse(status, headers, b)
+            exp = {"ok": {"text": r.text, "model": r.model, "usage": r.usage, "finish_reason": r.finish_reason, "status": r.status}}
+        except P.ProviderError as e:
+            exp = {"err": {"kind": e.kind, "status": e.status, "retry_after": e.retry_after}}
+        parses.append({"adapter": name, "status": status, "headers": headers, "body": body if isinstance(body, str) else body.decode(), "expected": exp})
+    oa = lambda **k: ok(dict({"model": "m", "choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 3, "completion_tokens": 4, "total_tokens": 7}}, **k))
+    add("openai", 200, {}, oa())
+    add("openai", 200, {}, oa(choices=[{"message": {"content": [{"type": "text", "text": "a"}, {"type": "image", "text": "no"}, {"type": "text", "text": "b"}, {"type": "text"}]}}]))
+    add("openai", 200, {}, oa(choices=[{"message": {"content": None}}]))
+    add("openai", 200, {}, oa(choices=[{"message": {}}]))
+    add("openai", 200, {}, oa(choices=[{"message": {"content": 42}}]))
+    add("openai", 200, {}, oa(choices=[]))
+    add("openai", 200, {}, oa(choices=[{}]))
+    add("openai", 200, {}, ok({"choices": [{"message": {"content": "x"}}]}))
+    add("openai", 200, {}, ok({"choices": [{"message": {"content": "x"}}], "usage": {"prompt_tokens": None, "completion_tokens": 2.9, "total_tokens": "5"}}))
+    add("openai", 200, {}, "not json")
+    add("openai", 200, {}, "[]")
+    add("openai", 200, {}, ok({"choices": "nope"}))
+    for st in (400, 401, 403, 404, 429, 500, 502, 503, 0, 302, 100):
+        add("openai", st, {}, "{}")
+    add("openai", 429, {"Retry-After": "7.5"}, "{}")
+    add("openai", 429, {"retry-after": "12"}, "{}")
+    add("openai", 503, {"RETRY-AFTER": "abc"}, "{}")
+    add("openai", 429, {"X-Other": "1", "Retry-After": "3"}, "{}")
+    add("openai", 201, {}, oa())
+    add("anthropic", 200, {}, ok({"model": "claude-x", "content": [{"type": "text", "text": "A"}, {"type": "tool_use", "text": "no"}, {"type": "text", "text": "B"}], "usage": {"input_tokens": 5, "output_tokens": 6}, "stop_reason": "end_turn"}))
+    add("anthropic", 200, {}, ok({"model": "claude-x", "content": [], "usage": {}}))
+    add("anthropic", 200, {}, ok({"content": [], "usage": {}}))
+    add("anthropic", 200, {}, ok({"model": "c", "usage": {}}))
+    add("anthropic", 200, {}, ok({"model": "c", "content": []}))
+    add("anthropic", 200, {}, "{bad")
+    add("anthropic", 529, {"retry-after": "2"}, "{}")
+    add("anthropic", 401, {}, "{}")
+    add("gemini", 200, {}, ok({"candidates": [{"content": {"parts": [{"text": "G1"}, {"text": "G2"}, {}]}, "finishReason": "STOP"}], "modelVersion": "gem-1", "usageMetadata": {"promptTokenCount": 1, "candidatesTokenCount": 2, "totalTokenCount": 3}}))
+    add("gemini", 200, {}, ok({"candidates": [{}]}))
+    add("gemini", 200, {}, ok({"candidates": []}))
+    add("gemini", 200, {}, ok({}))
+    add("gemini", 200, {}, "oops")
+    add("gemini", 429, {"Retry-After": "1"}, "{}")
+    add("gemini", 400, {}, "{}")
+    return {"builds": builds, "parses": parses}
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="golden"); a = ap.parse_args()
     out = Path(a.out); out.mkdir(exist_ok=True)
-    for name, data in (("hash", gold_hash()), ("caps", gold_caps())):
+    for name, data in (("hash", gold_hash()), ("caps", gold_caps()), ("keys", gold_keys()), ("providers", gold_providers())):
         (out / (name + ".json")).write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
         print(name, (out / (name + ".json")).stat().st_size, "bytes")
 
