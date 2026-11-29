@@ -1,0 +1,19 @@
+[package]
+name = "smallh-caps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "smallH dynamic per-model output-token cap and timeout learner (parity port of smallh.connector.caps)"
+
+[lib]
+name = "smallh_caps"
+
+[[bin]]
+name = "smallh-modelcaps"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+regex = "1"
+ureq = "3.5.2"
+serde = "1.0.229"

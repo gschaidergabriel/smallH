@@ -1,0 +1,1694 @@
+{
+ "constants": {
+  "ACCEPT_FALLBACK": 131072,
+  "DEAD_TTL_S": 604800,
+  "DEFAULT_OUT": 3000,
+  "DEFAULT_TIMEOUT": 60,
+  "DEFAULT_TPS": 30.0,
+  "MAX_TIMEOUT": 600,
+  "MIN_OUT": 256,
+  "NEG_TTL_S": 300,
+  "NOTFOUND_TTL_S": 86400,
+  "PROBE_TOKENS": 10000000,
+  "SAFETY": 256,
+  "TTL_S": 604800
+ },
+ "parse_limit": [
+  {
+   "expected": [
+    "out",
+    1048576
+   ],
+   "text": "Validation: Max tokens must not exceed 1048576, got 10000000"
+  },
+  {
+   "expected": [
+    "ctx",
+    8192
+   ],
+   "text": "This model's maximum context length is 8192 tokens. However, you requested 12000 tokens (3000 in the messages, 9000 in the completion)."
+  },
+  {
+   "expected": [
+    "tpm",
+    8000,
+    12345
+   ],
+   "text": "Request too large for model `x` in organization `o` on tokens per minute (TPM): Limit 8000, Requested 12345, please reduce"
+  },
+  {
+   "expected": [
+    "out",
+    4096
+   ],
+   "text": "max_tokens is too large: 10000000. This model supports at most 4096 completion tokens"
+  },
+  {
+   "expected": [
+    "out",
+    16384
+   ],
+   "text": "max_tokens must be <= 16,384"
+  },
+  {
+   "expected": null,
+   "text": "Insufficient Balance"
+  },
+  {
+   "expected": null,
+   "text": ""
+  },
+  {
+   "expected": [
+    "ctx",
+    131072
+   ],
+   "text": "context length is 131072"
+  },
+  {
+   "expected": [
+    "out",
+    65536
+   ],
+   "text": "max_completion_tokens must be less than or equal to 65536"
+  },
+  {
+   "expected": [
+    "ctx",
+    262144
+   ],
+   "text": "The maximum context window of 262,144 tokens"
+  },
+  {
+   "expected": [
+    "out",
+    2048
+   ],
+   "text": "Maximum tokens: up to 2048 output tokens"
+  },
+  {
+   "expected": null,
+   "text": "rate limit"
+  },
+  {
+   "expected": null,
+   "text": "Limit 8000 Requested 9000"
+  }
+ ],
+ "scenarios": [
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 65536,
+     "src": "metadata",
+     "timeout": 163
+    },
+    {
+     "checked": 1000000.0,
+     "ctx": 131072,
+     "dead": null,
+     "max_out": 65536,
+     "n": null,
+     "ok_max": null,
+     "retry_after": null,
+     "src": "metadata",
+     "tpm": null,
+     "tps": null
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": true,
+     "max_tokens": 65536,
+     "src": "metadata",
+     "timeout": 163
+    }
+   ],
+   "name": "metadata_limits",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"context_window\": 131072, \"max_completion_tokens\": 65536}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 1000,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "model": "m1",
+     "op": "entry",
+     "provider": "p"
+    },
+    {
+     "est_in": 1000,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 2840,
+     "src": "metadata",
+     "timeout": 124
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": true,
+     "max_tokens": 256,
+     "src": "metadata",
+     "timeout": 60
+    }
+   ],
+   "name": "context_minus_input",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"context_window\": 4096, \"max_completion_tokens\": 4096}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 1000,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "est_in": 4090,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": true,
+     "max_tokens": 1048576,
+     "src": "probe",
+     "timeout": 163
+    },
+    {
+     "checked": 1000000.0,
+     "ctx": null,
+     "dead": null,
+     "max_out": 1048576,
+     "n": null,
+     "ok_max": null,
+     "retry_after": null,
+     "src": "probe",
+     "tpm": null,
+     "tps": null
+    }
+   ],
+   "name": "probe_error_limit",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       400,
+       "{\"message\":\"Validation: Max tokens must not exceed 1048576, got 10000000\"}"
+      ],
+      "models:GET": [
+       404,
+       "x"
+      ]
+     }
+    },
+    {
+     "est_in": 100,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "model": "m1",
+     "op": "entry",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": true,
+     "max_tokens": 131072,
+     "src": "probe-accepted",
+     "timeout": 163
+    }
+   ],
+   "name": "probe_accepted",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       200,
+       "{}"
+      ],
+      "models:GET": [
+       404,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 100,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": true,
+     "max_tokens": 198744,
+     "src": "probe-accepted",
+     "timeout": 163
+    }
+   ],
+   "name": "probe_accepted_ctx",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       200,
+       "{}"
+      ],
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"context_window\": 200000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 1000,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": true,
+     "known": true,
+     "max_tokens": 0,
+     "src": "eol",
+     "timeout": 0
+    },
+    {
+     "calls": 0,
+     "dead": true,
+     "known": true,
+     "max_tokens": 0,
+     "src": "eol",
+     "timeout": 0
+    },
+    null,
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": true,
+     "max_tokens": 5000,
+     "src": "probe",
+     "timeout": 163
+    }
+   ],
+   "name": "eol_dead_then_back",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       410,
+       "{\"title\":\"Gone\"}"
+      ],
+      "models:GET": [
+       404,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "op": "advance",
+     "seconds": 604801
+    },
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       400,
+       "Max tokens must not exceed 5000"
+      ],
+      "models:GET": [
+       404,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    null,
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 7777,
+     "src": "metadata",
+     "timeout": 163
+    }
+   ],
+   "name": "transient_401",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       401,
+       "nope"
+      ],
+      "models:GET": [
+       401,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "op": "advance",
+     "seconds": 301
+    },
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       200,
+       "{}"
+      ],
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 7777}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    null,
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 7777,
+     "src": "metadata",
+     "timeout": 163
+    }
+   ],
+   "name": "transient_402",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       402,
+       "nope"
+      ],
+      "models:GET": [
+       402,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "op": "advance",
+     "seconds": 301
+    },
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       200,
+       "{}"
+      ],
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 7777}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    null,
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 7777,
+     "src": "metadata",
+     "timeout": 163
+    }
+   ],
+   "name": "transient_403",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       403,
+       "nope"
+      ],
+      "models:GET": [
+       403,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "op": "advance",
+     "seconds": 301
+    },
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       200,
+       "{}"
+      ],
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 7777}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    null,
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 7777,
+     "src": "metadata",
+     "timeout": 163
+    }
+   ],
+   "name": "transient_429",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       429,
+       "nope"
+      ],
+      "models:GET": [
+       429,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "op": "advance",
+     "seconds": 301
+    },
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       200,
+       "{}"
+      ],
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 7777}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    null,
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 7777,
+     "src": "metadata",
+     "timeout": 163
+    }
+   ],
+   "name": "transient_500",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       500,
+       "nope"
+      ],
+      "models:GET": [
+       500,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "op": "advance",
+     "seconds": 301
+    },
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       200,
+       "{}"
+      ],
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 7777}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "transient",
+     "timeout": 130
+    },
+    null,
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 7777,
+     "src": "metadata",
+     "timeout": 163
+    }
+   ],
+   "name": "transient_0",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       0,
+       "nope"
+      ],
+      "models:GET": [
+       0,
+       ""
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "op": "advance",
+     "seconds": 301
+    },
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       200,
+       "{}"
+      ],
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 7777}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 10,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 1000,
+     "src": "metadata",
+     "timeout": 63
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": true,
+     "max_tokens": 1000,
+     "src": "metadata",
+     "timeout": 63
+    },
+    null,
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 2000,
+     "src": "metadata",
+     "timeout": 96
+    }
+   ],
+   "name": "ttl_rediscovery",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 1000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "op": "advance",
+     "seconds": 604801
+    },
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 2000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 100000,
+     "src": "metadata",
+     "timeout": 163
+    },
+    {
+     "retry": 8192
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": true,
+     "max_tokens": 8192,
+     "src": "metadata",
+     "timeout": 163
+    },
+    {
+     "checked": 1000000.0,
+     "ctx": null,
+     "dead": null,
+     "max_out": 8192,
+     "n": null,
+     "ok_max": null,
+     "retry_after": null,
+     "src": "metadata",
+     "tpm": null,
+     "tps": null
+    }
+   ],
+   "name": "learn_limit_error",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 100000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "body": "max_tokens must be <= 8192",
+     "elapsed_ms": 300,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 100000,
+     "status": 400
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "model": "m1",
+     "op": "entry",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 100000,
+     "src": "metadata",
+     "timeout": 163
+    },
+    {
+     "retry": 4936
+    },
+    {
+     "checked": 1000000.0,
+     "ctx": 8192,
+     "dead": null,
+     "max_out": 100000,
+     "n": null,
+     "ok_max": null,
+     "retry_after": null,
+     "src": "metadata",
+     "tpm": null,
+     "tps": null
+    }
+   ],
+   "name": "learn_ctx_error",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 100000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "body": "This model's maximum context length is 8192 tokens. However you requested 20000",
+     "elapsed_ms": 300,
+     "est_in": 3000,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 20000,
+     "status": 400
+    },
+    {
+     "model": "m1",
+     "op": "entry",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 65536,
+     "src": "metadata",
+     "timeout": 163
+    },
+    {
+     "retry": 5744
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": true,
+     "max_tokens": 5744,
+     "src": "metadata",
+     "timeout": 163
+    },
+    {
+     "checked": 1000000.0,
+     "ctx": 131072,
+     "dead": null,
+     "max_out": 65536,
+     "n": null,
+     "ok_max": null,
+     "retry_after": null,
+     "src": "metadata",
+     "tpm": 8000,
+     "tps": null
+    }
+   ],
+   "name": "learn_tpm",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"context_window\": 131072, \"max_completion_tokens\": 65536}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "est_in": 2000,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "body": "Request too large for model `m1` on tokens per minute (TPM): Limit 8000, Requested 67536",
+     "elapsed_ms": 200,
+     "est_in": 2000,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 65536,
+     "status": 413
+    },
+    {
+     "est_in": 2000,
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "model": "m1",
+     "op": "entry",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 256,
+     "src": "metadata",
+     "timeout": 60
+    },
+    {
+     "retry": null
+    },
+    {
+     "retry": null
+    },
+    {
+     "retry": null
+    },
+    {
+     "retry": null
+    }
+   ],
+   "name": "learn_no_retry",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 100}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "body": "max_tokens must be <= 5000",
+     "elapsed_ms": 1,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 100,
+     "status": 400
+    },
+    {
+     "body": "max_tokens must be <= 10",
+     "elapsed_ms": 1,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 100,
+     "status": 400
+    },
+    {
+     "body": "boom",
+     "elapsed_ms": 1,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 100,
+     "status": 500
+    },
+    {
+     "body": "nothing parseable",
+     "elapsed_ms": 1,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 100,
+     "status": 400
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 256,
+     "src": "metadata",
+     "timeout": 60
+    },
+    {
+     "retry": null
+    },
+    {
+     "calls": 0,
+     "dead": true,
+     "known": true,
+     "max_tokens": 0,
+     "src": "eol",
+     "timeout": 0
+    }
+   ],
+   "name": "learn_410",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 100}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "body": "{\"title\":\"Gone\"}",
+     "elapsed_ms": 5,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 100,
+     "status": 410
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 100000,
+     "src": "metadata",
+     "timeout": 163
+    },
+    {
+     "retry": null
+    },
+    {
+     "checked": 1000000.0,
+     "ctx": null,
+     "dead": null,
+     "max_out": 100000,
+     "n": 1,
+     "ok_max": 5000,
+     "retry_after": null,
+     "src": "metadata",
+     "tpm": null,
+     "tps": 100.0
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": true,
+     "max_tokens": 100000,
+     "src": "metadata",
+     "timeout": 70
+    },
+    {
+     "retry": null
+    },
+    {
+     "checked": 1000000.0,
+     "ctx": null,
+     "dead": null,
+     "max_out": 100000,
+     "n": 2,
+     "ok_max": 5000,
+     "retry_after": null,
+     "src": "metadata",
+     "tpm": null,
+     "tps": 85.0
+    },
+    {
+     "retry": null
+    },
+    {
+     "checked": 1000000.0,
+     "ctx": null,
+     "dead": null,
+     "max_out": 100000,
+     "n": 3,
+     "ok_max": 5000,
+     "retry_after": null,
+     "src": "metadata",
+     "tpm": null,
+     "tps": 85.0
+    },
+    {
+     "retry": null
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": true,
+     "max_tokens": 100000,
+     "src": "metadata",
+     "timeout": 77
+    }
+   ],
+   "name": "learn_speed_ema",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 100000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "body": "{\"usage\": {\"completion_tokens\": 1000}}",
+     "elapsed_ms": 10000,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 5000,
+     "status": 200
+    },
+    {
+     "model": "m1",
+     "op": "entry",
+     "provider": "p"
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "body": "{\"usage\": {\"completion_tokens\": 500}}",
+     "elapsed_ms": 10000,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 5000,
+     "status": 200
+    },
+    {
+     "model": "m1",
+     "op": "entry",
+     "provider": "p"
+    },
+    {
+     "body": "{\"usage\": {\"completion_tokens\": 10}}",
+     "elapsed_ms": 10000,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 5000,
+     "status": 200
+    },
+    {
+     "model": "m1",
+     "op": "entry",
+     "provider": "p"
+    },
+    {
+     "body": "not json",
+     "elapsed_ms": 1,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 1,
+     "status": 200
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "env": {
+    "ASK_MAX_TOKENS": "20000"
+   },
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 5000,
+     "src": "metadata",
+     "timeout": 163
+    }
+   ],
+   "name": "env_clamp_known",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 5000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "env": {
+    "ASK_MAX_TOKENS": "2000"
+   },
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 2000,
+     "src": "metadata",
+     "timeout": 96
+    }
+   ],
+   "name": "env_lower_known",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 5000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "env": {
+    "ASK_MAX_TOKENS": "9000"
+   },
+   "expected": [
+    null,
+    {
+     "calls": 2,
+     "dead": false,
+     "known": false,
+     "max_tokens": 9000,
+     "src": "transient",
+     "timeout": 163
+    }
+   ],
+   "name": "env_unknown",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "chat:POST": [
+       500,
+       ""
+      ],
+      "models:GET": [
+       500,
+       ""
+      ]
+     }
+    },
+    {
+     "model": "m9",
+     "op": "plan",
+     "provider": "q"
+    }
+   ]
+  },
+  {
+   "env": {
+    "ASK_EXPECT_OUT": "60000"
+   },
+   "expected": [
+    null,
+    {
+     "calls": 1,
+     "dead": false,
+     "known": true,
+     "max_tokens": 100000,
+     "src": "metadata",
+     "timeout": 600
+    },
+    {
+     "retry": null
+    },
+    {
+     "calls": 0,
+     "dead": false,
+     "known": true,
+     "max_tokens": 100000,
+     "src": "metadata",
+     "timeout": 330
+    }
+   ],
+   "name": "expect_out_timeout",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 100000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    },
+    {
+     "body": "{\"usage\": {\"completion_tokens\": 2000}}",
+     "elapsed_ms": 10000,
+     "model": "m1",
+     "op": "learn",
+     "provider": "p",
+     "requested": 5000,
+     "status": 200
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "env": {
+    "MODELCAPS": "off"
+   },
+   "expected": [
+    null,
+    {
+     "calls": 0,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "off",
+     "timeout": 60
+    }
+   ],
+   "name": "kill_switch",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 5000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  },
+  {
+   "expected": [
+    null,
+    {
+     "calls": 0,
+     "dead": false,
+     "known": false,
+     "max_tokens": 3000,
+     "src": "default",
+     "timeout": 60
+    }
+   ],
+   "name": "no_key_no_network",
+   "steps": [
+    {
+     "op": "routes",
+     "routes": {
+      "models:GET": [
+       200,
+       "{\"data\": [{\"id\": \"m1\", \"max_completion_tokens\": 5000}, {\"id\": \"other\", \"max_completion_tokens\": 1}]}"
+      ]
+     }
+    },
+    {
+     "key": "",
+     "model": "m1",
+     "op": "plan",
+     "provider": "p"
+    }
+   ]
+  }
+ ]
+}

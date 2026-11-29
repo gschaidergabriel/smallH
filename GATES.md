@@ -47,10 +47,10 @@ Scope: smallH runs numpy-only with vendored LCME memory, thalamus v2 gate, EPQ w
   EXPECT: GATE_GWT_OK
   EVIDENCE: pending
 
-- [ ] G10: connector key pool (rotation, cooldown, dead keys, no secret leaks) passes tests
+- [x] G10: connector key pool (rotation, cooldown, dead keys, no secret leaks) passes tests
   CHECK: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_connector_keys.py tests/test_connector_providers.py && echo GATE_CKEYS_OK
   EXPECT: GATE_CKEYS_OK
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=1b6a7df6b33ed73f7b4b68a4e0d1f08f7b437397fb8f584cbf500ef6569dba68; exit=0; EXPECT=matched; output-sha256=fa2c2848996e51e427de1d03d1c66f0b4cee8fec08c9083a45771b34edb346eb; output-bytes=194; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=74781b2a6afa/16 entries
 
 - [ ] G11: connector failover/race/all over many keys and models against a local fake server passes
   CHECK: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_connector_pool.py && echo GATE_CPOOL_OK
@@ -62,7 +62,30 @@ Scope: smallH runs numpy-only with vendored LCME memory, thalamus v2 gate, EPQ w
   EXPECT: GATE_CCLI_OK
   EVIDENCE: pending
 
-- [ ] G13: dynamic per-model token cap learner (discovery, re-adjust on errors, EOL, TTL, no key leaks) passes tests
+- [x] G13: dynamic per-model token cap learner (discovery, re-adjust on errors, EOL, TTL, no key leaks) passes tests
   CHECK: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_connector_caps.py && echo GATE_CAPS_OK
   EXPECT: GATE_CAPS_OK
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=3bac4e60b92e03bee84ddbc6068fa30f4ad8d357da26fb6597ffa4885d3d865e; exit=0; EXPECT=matched; output-sha256=a726acccb8408cfad43c714ea94070653dc794731eecb4dd7a30b0f5a57a8b12; output-bytes=112; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=19a3b77b71eb/15 entries
+
+## Rust migration (rust/ workspace; Python stays the oracle until parity gates pass)
+Golden vectors come from the Python reference: `python tools/golden.py` (byte-deterministic). Rust tests assert parity.
+
+- [x] R1: golden vectors are deterministic and committed
+  CHECK: .venv/bin/python tools/golden.py --out /tmp/smallh-golden-a >/dev/null && .venv/bin/python tools/golden.py --out /tmp/smallh-golden-b >/dev/null && diff -r /tmp/smallh-golden-a /tmp/smallh-golden-b && diff -r golden /tmp/smallh-golden-a && echo GOLDEN_STABLE
+  EXPECT: GOLDEN_STABLE
+  EVIDENCE: automatic-evidence=v1; definition-sha256=b02608f38991bc16c20c998ea9ebcd56cd0f3ac14a29cb6380c3d356ebaeeb4e; exit=0; EXPECT=matched; output-sha256=25b14a4fc5cbdda4710d1a00a68755c9430268c4a6174c14556dcedd88e41a9d; output-bytes=14; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=74781b2a6afa/16 entries
+
+- [x] R2: hash encoder parity (smallh-hash vs golden/hash.json)
+  CHECK: export PATH=$HOME/.cargo/bin:$PATH; cd rust && cargo test -q -p smallh-hash 2>&1 | grep -c "test result: ok. 3 passed"
+  EXPECT: 1
+  EVIDENCE: automatic-evidence=v1; definition-sha256=715f8fffdb0b6d3e650f4a00e750e9ab5cdc21776422115f4f154d0eb88d7173; exit=0; EXPECT=matched; output-sha256=4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865; output-bytes=2; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=74781b2a6afa/16 entries
+
+- [x] R3: caps parity (25 scenarios, parse_limit table, constants, private cache file)
+  CHECK: export PATH=$HOME/.cargo/bin:$PATH; cd rust && cargo test -q -p smallh-caps 2>&1 | grep -c "test result: ok. 4 passed"
+  EXPECT: 1
+  EVIDENCE: automatic-evidence=v1; definition-sha256=56c2db0cbd291289b6cec00c3589c19eb23a30b02bc1a2ef105a783cc4c48f36; exit=0; EXPECT=matched; output-sha256=4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865; output-bytes=2; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=74781b2a6afa/16 entries
+
+- [x] R4: release CLI answers like the Python CLI (plan and learn on a shared cache file)
+  CHECK: export PATH=$HOME/.cargo/bin:$PATH; cd rust && cargo build --release -q -p smallh-caps && cd .. && D=$(mktemp -d) && export MODELCAPS_DB=$D/c.json && echo '{"p/m":{"max_out":65536,"ctx":131072,"tpm":8000,"src":"metadata","checked":'$(date +%s)',"tps":25.5}}' > $D/c.json && A=$(.venv/bin/python -m smallh.connector.caps plan p m https://x.test/v1 2000) && B=$(rust/target/release/smallh-modelcaps plan p m https://x.test/v1 2000) && A2=$(echo 'max_tokens must be <= 4000' | .venv/bin/python -m smallh.connector.caps learn p m 400 5000 100 100) && B2=$(echo 'max_tokens must be <= 4000' | rust/target/release/smallh-modelcaps learn p m 400 5000 100 100) && [ "$A" = "$B" ] && [ "$A2" = "$B2" ] && echo "CLI_PARITY $A / $A2"
+  EXPECT: CLI_PARITY 5744 186 / 4000
+  EVIDENCE: automatic-evidence=v1; definition-sha256=36bcde73a942780f17c2d684a459fc6744a56a7b4933b5d550488b2820c65fec; exit=0; EXPECT=matched; output-sha256=10a456be45062cac78ebb2e139b6f4f94f323e1e79d148a5a03a1373f1a1c86f; output-bytes=27; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=74781b2a6afa/16 entries

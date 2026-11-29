@@ -1,0 +1,13 @@
+[package]
+name = "smallh-hash"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "smallH deterministic feature-hashing text encoder (parity port of smallh.memory.embed.HashEncoder)"
+
+[dependencies]
+crc32fast = "1"
+unicode-general-category = "1.1.0"
+
+[dev-dependencies]
+serde_json = "1"
