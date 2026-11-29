@@ -611,10 +611,10 @@ class VectorStore:
     def _get_model(self):
         """Lazy load embedding model."""
         if self._model is None:
-            from sentence_transformers import SentenceTransformer
-            LOG.info(f"Loading embedding model: {self.model_name}")
-            self._model = SentenceTransformer(self.model_name)
-            LOG.info("Embedding model loaded")
+            # smallH patch: backend resolver (ST optional, numpy hash fallback, space guard)
+            from ..embed import get_encoder
+            self._model = get_encoder(self.model_name, self._data_dir)
+            LOG.info(f"Embedding backend: {getattr(self._model, 'backend', '?')}")
         return self._model
 
     def _load_index(self):

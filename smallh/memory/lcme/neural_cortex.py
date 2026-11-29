@@ -39,6 +39,13 @@ try:
 except ImportError:
     HAS_TORCH = False
 
+    class _NoTorch:  # smallH patch: keep the module importable without torch
+        @staticmethod
+        def no_grad():
+            return lambda f: f
+
+    torch = _NoTorch  # type: ignore[assignment]
+
 LOG = logging.getLogger("lcme.cortex")
 
 # Origin indices for MIS one-hot encoding

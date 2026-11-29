@@ -400,9 +400,9 @@ def reset_lcme():
     reset_cortex()
     reset_hippocampus()
     # Reset module-level singletons
-    import lcme.ingestion as _ing
-    import lcme.retrieval as _ret
-    import lcme.maintenance as _maint
+    from . import ingestion as _ing
+    from . import retrieval as _ret
+    from . import maintenance as _maint
     _ing._architect = None
     _ret._retriever = None
     _maint._engine = None

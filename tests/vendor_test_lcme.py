@@ -23,6 +23,10 @@ import pytest
 # Ensure we import from the local package
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
+import smallh.memory.lcme as _lcme_pkg
+sys.modules["lcme"] = _lcme_pkg
+for _m in ("core","storage","hippocampus","neural_cortex","retrieval","ingestion","consolidation","maintenance"):
+    sys.modules["lcme."+_m] = __import__("smallh.memory.lcme."+_m, fromlist=["x"])
 
 
 @pytest.fixture(autouse=True)

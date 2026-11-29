@@ -37,6 +37,13 @@ try:
 except ImportError:
     HAS_TORCH = False
 
+    class _NoTorch:  # smallH patch: keep the module importable without torch
+        @staticmethod
+        def no_grad():
+            return lambda f: f
+
+    torch = _NoTorch  # type: ignore[assignment]
+
 LOG = logging.getLogger("lcme.hippocampus")
 
 
@@ -666,9 +673,10 @@ class Hippocampus:
             if self._embed_fn is not None:
                 emb = self._embed_fn(text)
             else:
-                from sentence_transformers import SentenceTransformer
+                # smallH patch: same backend resolver as storage.py
                 if not hasattr(self, '_st_model'):
-                    self._st_model = SentenceTransformer("all-MiniLM-L6-v2")
+                    from ..embed import get_encoder
+                    self._st_model = get_encoder("all-MiniLM-L6-v2", None)
                 emb = self._st_model.encode(text, convert_to_numpy=True)
             if emb is not None:
                 if len(self._emb_cache) >= self._emb_cache_max:
