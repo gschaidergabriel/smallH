@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 .local/
+.unlazy/
+.unlazy-hook-state.json
