@@ -94,3 +94,17 @@ Golden vectors come from the Python reference: `python tools/golden.py` (byte-de
   CHECK: export PATH=$HOME/.cargo/bin:$PATH; cd rust && cargo test -q -p smallh-connector 2>&1 | grep -cE "test result: ok\. (4|3) passed"
   EXPECT: 2
   EVIDENCE: automatic-evidence=v1; definition-sha256=4ace6f89676409d89bc9132f363b5ee72fad0f04165a47c40ae80f4c9de1760d; exit=0; EXPECT=matched; output-sha256=53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3; output-bytes=2; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=19a3b77b71eb/15 entries
+
+## Omnipool integration (smallH bridge in API-OMNI-BRAIN)
+- [x] O1: bridge tests pass in the live omnipool tree
+  CHECK: cd ~/api-omni-brain-pull/repo/src && PYTHONPATH=. python3 -m pytest -q -p no:cacheprovider tests/test_smallh_bridge.py 2>&1 | tail -1
+  EXPECT: 8 passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=8cc9dd4e76a618e9850228281b62bc1914ba306e5c10e12523772a458999672d; exit=0; EXPECT=matched; output-sha256=5ebaa1b3fb773a5b0dc4061eb29ce888a1f1b120b806d07912aaca387b0b2960; output-bytes=18; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=19a3b77b71eb/15 entries
+- [x] O2: live service reports the 20-slot gate and the caps learner
+  CHECK: curl -s -m 5 -H 'X-Omnipool: 1' http://127.0.0.1:8799/api/smallh | python3 -c 'import json,sys;d=json.load(sys.stdin);print("GATE",d["limit"],d["caps_on"])'
+  EXPECT: GATE 20 True
+  EVIDENCE: automatic-evidence=v1; definition-sha256=e62c8dacf96bd69d62dc7df266db402d61b584317a87fcde8cab399232e7edae; exit=0; EXPECT=matched; output-sha256=ed59c630d66cb5f8fda9e15ad904ab2a737edfce22b8203cb65787fd93781238; output-bytes=13; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=19a3b77b71eb/15 entries
+- [x] O3: ask.sh (all free tiers) answers through the omnipool and the call is counted there
+  CHECK: a=$(curl -s -H 'X-Omnipool: 1' http://127.0.0.1:8799/api/smallh | python3 -c 'import json,sys;print(json.load(sys.stdin)["total"])'); SMALLH=off bash ~/.config/frank_vault/ask.sh "Reply with exactly the word: pong" >/dev/null 2>&1; b=$(curl -s -H 'X-Omnipool: 1' http://127.0.0.1:8799/api/smallh | python3 -c 'import json,sys;print(json.load(sys.stdin)["total"])'); echo "ROUTED $((b-a))"
+  EXPECT: ROUTED 1
+  EVIDENCE: automatic-evidence=v1; definition-sha256=bd51736ad68f55114018921a01d65beff9d7dcfed07b879e14a887cecec342f6; exit=0; EXPECT=matched; output-sha256=e7bf08bad1f3bbba35a97abca044d969aebc779bcf8bc61680d64862d21d8c6a; output-bytes=9; shell=/bin/sh; cwd=/home/immortal369/repos/github_all/smallH; path=19a3b77b71eb/15 entries
