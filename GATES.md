@@ -41,3 +41,28 @@ Scope: smallH runs numpy-only with vendored LCME memory, thalamus v2 gate, EPQ w
 
 - [ ] G8: README states real test counts and honest limits (hash embedder lexical only, hippocampus off without torch, no consciousness claim); reviewed by Claude
   EVIDENCE: pending
+
+- [ ] G9: vector GWT bus (one publish site, conservation law, competition, drill) passes tests
+  CHECK: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gwt.py && echo GATE_GWT_OK
+  EXPECT: GATE_GWT_OK
+  EVIDENCE: pending
+
+- [ ] G10: connector key pool (rotation, cooldown, dead keys, no secret leaks) passes tests
+  CHECK: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_connector_keys.py tests/test_connector_providers.py && echo GATE_CKEYS_OK
+  EXPECT: GATE_CKEYS_OK
+  EVIDENCE: pending
+
+- [ ] G11: connector failover/race/all over many keys and models against a local fake server passes
+  CHECK: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_connector_pool.py && echo GATE_CPOOL_OK
+  EXPECT: GATE_CPOOL_OK
+  EVIDENCE: pending
+
+- [ ] G12: connector CLI check/models/status/ask works and prints no key values
+  CHECK: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_connector_cli.py && echo GATE_CCLI_OK
+  EXPECT: GATE_CCLI_OK
+  EVIDENCE: pending
+
+- [ ] G13: dynamic per-model token cap learner (discovery, re-adjust on errors, EOL, TTL, no key leaks) passes tests
+  CHECK: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_connector_caps.py && echo GATE_CAPS_OK
+  EXPECT: GATE_CAPS_OK
+  EVIDENCE: pending
