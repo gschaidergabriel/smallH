@@ -6,7 +6,10 @@ Manages multiple providers, models, and keys with failover, race, and all modes.
 
 from __future__ import annotations
 
+import dataclasses
 import json
+import re
+import socket
 import subprocess
 import threading
 import time
@@ -45,6 +48,7 @@ class Attempt:
     status: int
     kind: str
     seconds: float
+    body: str = ""  # scrubbed error body / note, so Caps.learn and diagnostics can see why an attempt failed
 
 
 @dataclass
@@ -88,6 +92,24 @@ def _default_transport(request: Request, timeout: float) -> tuple[int, dict[str,
         return 0, {}, str(e).encode()
 
 
+_SECRET = re.compile(r"(nvapi-[A-Za-z0-9_-]+|gsk_[A-Za-z0-9]+|sk-[A-Za-z0-9_-]{16,}|Bearer\s+\S+)")
+
+
+def _scrub(text: str, limit: int = 600) -> str:
+    """Remove key-like strings from a provider error body and cut it to ``limit`` characters."""
+    return _SECRET.sub("[removed]", text)[:limit]
+
+
+def _net_kind(exc: BaseException) -> str:
+    """Tell timeouts and DNS failures apart from other network errors (they need different failover handling)."""
+    reason = getattr(exc, "reason", exc)
+    if isinstance(reason, (TimeoutError, socket.timeout)):
+        return "timeout"
+    if isinstance(reason, socket.gaierror):
+        return "dns"
+    return "network"
+
+
 class Connector:
     """Main connector managing providers, models, and keys."""
 
@@ -111,6 +133,7 @@ class Connector:
         self._default_timeout = defaults.get("timeout", 60.0)
         self._default_race_n = defaults.get("race_n", 0)
         self._default_wait_for_key_s = defaults.get("wait_for_key_s", 0.0)
+        self._default_total_timeout = defaults.get("total_timeout", 0)  # seconds for one failover call; 0 = unlimited
 
         self._providers: list[dict[str, Any]] = []
         self._model_specs: list[ModelSpec] = []
@@ -220,6 +243,7 @@ class Connector:
         wait_for_key_s: float,
     ) -> Result:
         all_attempts: list[Attempt] = []
+        budget_end = self._clock() + self._default_total_timeout if self._default_total_timeout > 0 else 0.0
 
         for spec in candidates:
             # For command kind, no key needed
@@ -241,6 +265,8 @@ class Connector:
             deadline = self._clock() + wait_for_key_s if wait_for_key_s > 0 else 0
 
             while True:
+                if budget_end and self._clock() >= budget_end:
+                    raise AllFailed(all_attempts)  # total budget spent: stop burning timeouts on more keys/models
                 key = key_pool.acquire()
                 if key is None:
                     if wait_for_key_s > 0 and self._clock() < deadline:
@@ -253,7 +279,8 @@ class Connector:
                         continue
                     break  # No key available
 
-                reply, attempt = self._try_key(spec, key, messages, params, timeout)
+                try_timeout = max(0.5, min(timeout, budget_end - self._clock())) if budget_end else timeout
+                reply, attempt = self._try_key(spec, key, messages, params, try_timeout)
                 all_attempts.append(attempt)
 
                 if reply is not None:
@@ -270,8 +297,8 @@ class Connector:
                     continue  # Try next key
                 elif attempt.kind == "auth":
                     continue  # Key is dead, try next key
-                elif attempt.kind == "client":
-                    break  # Client error -> next model
+                elif attempt.kind in ("client", "empty", "timeout", "dns"):
+                    break  # these will not be fixed by another key -> next model
                 else:
                     continue
 
@@ -449,8 +476,9 @@ class Connector:
                 provider=spec.provider,
                 key_fingerprint=key.fingerprint,
                 status=0,
-                kind="network",
+                kind=_net_kind(e),
                 seconds=elapsed,
+                body=_scrub(repr(e)),
             )
 
         elapsed = self._clock() - start
@@ -459,6 +487,10 @@ class Connector:
             try:
                 reply = adapter.parse(status, headers, body)
                 spec.key_pool.release(key, status)
+                if not reply.text.strip():  # an empty answer is not a success (e.g. reasoning-only reply)
+                    return None, Attempt(model=spec.model_id, provider=spec.provider, key_fingerprint=key.fingerprint,
+                                         status=status, kind="empty", seconds=elapsed,
+                                         body=f"empty reply text, finish={reply.finish_reason}")
                 return reply, Attempt(
                     model=spec.model_id,
                     provider=spec.provider,
@@ -496,6 +528,7 @@ class Connector:
                 status=status,
                 kind=kind,
                 seconds=elapsed,
+                body=_scrub(body.decode("utf-8", "replace")),
             )
 
     def _try_command(
@@ -585,6 +618,25 @@ class Connector:
             kind="success",
             seconds=elapsed,
         )
+
+    def complete_full(self, messages: list[dict[str, Any]], *, max_continuations: int = 2, **kwargs: Any) -> Result:
+        """complete(), but continue a reply cut off by the token limit (finish_reason 'length') on the same model."""
+        res = self.complete(messages, **kwargs)
+        text = res.reply.text if res.reply else ""
+        n = 0
+        while res.reply is not None and res.reply.finish_reason == "length" and n < max_continuations:
+            n += 1
+            cont = list(messages) + [{"role": "assistant", "content": text}, {"role": "user", "content":
+                   "Your answer was cut off. Continue exactly where you stopped, repeat nothing, output only the continuation."}]
+            nxt = self.complete(cont, **{**kwargs, "model": res.model})
+            res.attempts.extend(nxt.attempts)
+            if nxt.reply is None:
+                break
+            text += nxt.reply.text
+            res = dataclasses.replace(nxt, attempts=res.attempts)
+        if res.reply is not None:
+            res.reply = dataclasses.replace(res.reply, text=text)
+        return res
 
     def ask(
         self,
