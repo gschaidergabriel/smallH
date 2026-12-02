@@ -20,7 +20,7 @@ SECRET_PATTERNS: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"\b[A-Za-z0-9+/=]{24,}\b"), "[REDACTED:b64]"),
     (re.compile(r"\b[\w.+-]+@[\w.-]+\.\w{2,}\b"), "[REDACTED:email]"),
     (re.compile(r"\b(?:\+?\d[\d\s-]{8,}\d)\b"), "[REDACTED:phone]"),
-    (re.compile(r"\b(password|token|secret|key|api_key|apikey)\s*[:=]\s*\S+", re.I), "[REDACTED:cred]"),
+    (re.compile(r"\b(password|token|secret|key|api_key|apikey)\s*[:=]\s*(?!\[REDACTED:)\S+", re.I), "[REDACTED:cred]"),
 ]
 
 

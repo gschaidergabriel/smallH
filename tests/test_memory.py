@@ -219,8 +219,9 @@ class TestMemory:
             # Cross-check isolation
             items1_cross = self.memory.recall("Instance 2", limit=5)
             items2_cross = memory2.recall("Instance 1", limit=5)
-            assert len(items1_cross) == 0
-            assert len(items2_cross) == 0
+            # isolation = no leakage; the shared word "Instance" may still match an instance's OWN fact
+            assert all("Instance 2" not in x["text"] for x in items1_cross)
+            assert all("Instance 1" not in x["text"] for x in items2_cross)
         finally:
             memory2.close()
 

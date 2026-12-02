@@ -226,8 +226,8 @@ def test_compete_novelty_penalty(tmp_db: Path) -> None:
              "producer": "hook", "cost": 0, "ts": time.time(), "age": 0.0},
         ]
         win = G.compete(c, cands, min_score=0.1)
-        assert len(win) == 1
-        assert win[0]["id"] == "y"
+        # x was broadcast before: it keeps its place in the race but ranks below the fresh y
+        assert [w["id"] for w in win] == ["y", "x"]
     finally:
         c.close()
 

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 PENDING_MAX = 32
+PAYLOAD_SHOW = 110  # characters of a payload that reach the injected line
 PAYLOAD_MAX = 600
 DAY_CAP = int(os.environ.get("SMALLH_DBW_CAP", str(50 * 1024 * 1024)))
 WIRE_FIELDS = ("v", "id", "kind", "source", "goal_ref", "payload", "salience", "confidence",
@@ -289,7 +290,7 @@ def compete(
     scored.sort(key=lambda t: -t[0])
     win, used, seen = [], 0, set()
     for s, x in scored:
-        t = max(1, len(x["payload"]) // 4)
+        t = max(1, min(len(x["payload"]), PAYLOAD_SHOW) // 4)  # the budget counts what is injected
         if s >= min_score and x["id"] not in seen and used + t <= budget_tokens and len(win) < max_n:
             win.append(x)
             used += t
@@ -299,7 +300,7 @@ def compete(
 def format_line(win: List[Dict[str, Any]]) -> str:
     if not win:
         return ""
-    return ("GWT: " + " | ".join(f"[{x['kind']}] {x['payload'][:110]}" for x in win))[:260]
+    return ("GWT: " + " | ".join(f"[{x['kind']}] {x['payload'][:PAYLOAD_SHOW]}" for x in win))[:260]
 
 def cycle(
     session: str = "",

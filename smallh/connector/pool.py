@@ -351,16 +351,16 @@ class Connector:
                 result_container["spec"] = spec
                 result_container["key"] = key
 
-        with ThreadPoolExecutor(max_workers=len(candidates)) as executor:
+        # No `with`: its exit would wait for the slow losers and defeat the race.
+        executor = ThreadPoolExecutor(max_workers=len(candidates))
+        try:
             futures = {executor.submit(worker, spec): spec for spec in candidates}
             for f in as_completed(futures):
                 f.result()  # propagate exceptions
                 if done_event.is_set():
-                    # Cancel remaining futures
-                    for fut in futures:
-                        if not fut.done():
-                            fut.cancel()
                     break
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
 
         if result_container["reply"] is not None:
             spec = result_container["spec"]
@@ -370,10 +370,10 @@ class Connector:
                 model=spec.model_id,
                 provider=spec.provider,
                 key_fingerprint=key.fingerprint if key else "",
-                attempts=all_attempts,
+                attempts=list(all_attempts),
             )
 
-        raise AllFailed(all_attempts)
+        raise AllFailed(list(all_attempts))
 
     def _complete_all(
         self,

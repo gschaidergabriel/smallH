@@ -80,8 +80,10 @@ class Memory:
 
         with self._lock:
             result = self._lcme.ingest(redacted_text, origin=origin, confidence=confidence)
+            self._lcme.retriever.clear_cache()  # a cached answer would hide the new item
 
-        return result["event_id"]
+        # recall(), forget() and protect() all speak node ids; LCME names the node of an event this way
+        return f"chunk_{result['event_id']}"
 
     def recall(self, query: str, limit: int = 5) -> List[Dict[str, Any]]:
         """
@@ -104,9 +106,13 @@ class Memory:
                 "id": item.get("node_id", ""),
                 "text": item.get("content", ""),
                 "score": item.get("score", 0.0),
-                "origin": item.get("metadata", {}).get("origin", "unknown"),
+                "origin": self._origin(item.get("node_id", "")),
             })
         return normalized
+
+    def _origin(self, node_id: str) -> str:
+        node = self._lcme.sqlite.get_node(node_id) if node_id else None
+        return (node.metadata or {}).get("origin", "unknown") if node else "unknown"
 
     def context(self, query: str, budget_chars: int = 1200) -> str:
         """
@@ -171,7 +177,17 @@ class Memory:
             True if the node was forgotten, False if protected or not found.
         """
         with self._lock:
-            return self._lcme.forget(node_id)
+            node = self._lcme.sqlite.get_node(node_id)
+            if node is None:
+                return False
+            if node.protected and "unprotect_after" in (node.metadata or {}):
+                # protection is only LCME's 24 h grace period for fresh items; the user decided
+                gone = self._lcme.maintenance.force_forget(node_id)
+            else:
+                gone = self._lcme.forget(node_id)
+            if gone:
+                self._lcme.retriever.clear_cache()  # a cached answer would still show the item
+            return gone
 
     def protect(self, node_id: str) -> bool:
         """
@@ -184,7 +200,12 @@ class Memory:
             True if protection was applied, False otherwise.
         """
         with self._lock:
-            return self._lcme.protect(node_id)
+            if not self._lcme.protect(node_id):
+                return False
+            conn = self._lcme.sqlite._get_conn()
+            conn.execute("UPDATE nodes SET metadata = json_remove(metadata, '$.unprotect_after') WHERE id = ?", (node_id,))
+            conn.commit()
+            return True
 
     def unprotect(self, node_id: str) -> bool:
         """

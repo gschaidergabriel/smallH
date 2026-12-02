@@ -116,9 +116,11 @@ class TestFailover:
         config = make_config(fake_server.url, env_with_keys)
         # First model uses LIMITED_KEY_1 then GOOD_KEY_1
         config["providers"][0]["models"][0]["params"] = {"max_tokens": 10}
-        config["providers"][0]["keys"]["env"] = ["LIMITED_KEY_1", "GOOD_KEY_1"]
+        # acquire() breaks ties by key name, so the limited key is named to be tried first
+        env = {**env_with_keys, "A_LIMITED_KEY": env_with_keys["LIMITED_KEY_1"]}
+        config["providers"][0]["keys"]["env"] = ["A_LIMITED_KEY", "GOOD_KEY_1"]
 
-        connector = Connector(config, environ=env_with_keys)
+        connector = Connector(config, environ=env)
         messages = [{"role": "user", "content": "Hello"}]
 
         result = connector.complete(messages, model="model-a", mode="failover")
@@ -155,7 +157,7 @@ class TestFailover:
         # Verify BAD_KEY_1 is dead in pool status
         status = connector.status()
         openai_provider = next(p for p in status["providers"] if p["name"] == "openai_test")
-        bad_key = next(k for k in openai_provider["keys"] if "bad-key-1" in k["fingerprint"])
+        bad_key = next(k for k in openai_provider["keys"] if k["fingerprint"] == _fingerprint("bad-key-1-secret"))
         assert bad_key["state"] == "dead"
 
     def test_failover_all_keys_limited_falls_to_next_model(
@@ -213,8 +215,9 @@ class TestFailover:
         connector = Connector(config, environ=env_with_keys, transport=transport_400_for_openai)
         messages = [{"role": "user", "content": "Hello"}]
 
-        # Model A returns 400, should skip to Model B
-        result = connector.complete(messages, model="model-a", mode="failover")
+        # model= is a filter, so no model filter here: model-a (weight 2.0) returns 400 and the
+        # failover must continue with the next model (claude-model, weight 1.5)
+        result = connector.complete(messages, mode="failover")
 
         assert result.reply is not None
         assert result.provider == "anthropic_test"

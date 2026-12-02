@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import threading
 import time
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from typing import Any
 from urllib.parse import urlparse, parse_qs
 
@@ -19,7 +19,7 @@ class FakeServer:
     """Threaded fake server with scripted responses per API key."""
 
     def __init__(self) -> None:
-        self._server: HTTPServer | None = None
+        self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._requests: list[dict[str, Any]] = []
         self._requests_lock = threading.Lock()
@@ -29,7 +29,8 @@ class FakeServer:
 
     def start(self) -> str:
         """Start the server on a random port. Returns base URL."""
-        self._server = HTTPServer(("127.0.0.1", 0), self._make_handler())
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._make_handler())
+        self._server.daemon_threads = True  # a slow request must not block the others
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
         self._thread.start()
         port = self._server.server_address[1]
@@ -62,6 +63,7 @@ class FakeServer:
             if self._concurrent_count > self._max_concurrent_observed:
                 self._max_concurrent_observed = self._concurrent_count
 
+        gezaehlt = True
         try:
             # Read body
             content_length = int(handler.headers.get("Content-Length", 0))
@@ -123,6 +125,11 @@ class FakeServer:
                 status = 401
                 response_body = {"error": {"message": "Unknown key", "type": "auth_error"}}
 
+            # Leave the concurrency count BEFORE the client can see the reply: a client that gets the
+            # response may immediately reuse its slot, and counting after the write would overcount.
+            with self._concurrent_lock:
+                self._concurrent_count -= 1
+            gezaehlt = False
             handler.send_response(status)
             for k, v in headers.items():
                 handler.send_header(k, v)
@@ -130,8 +137,9 @@ class FakeServer:
             handler.wfile.write(json.dumps(response_body).encode("utf-8"))
 
         finally:
-            with self._concurrent_lock:
-                self._concurrent_count -= 1
+            if gezaehlt:
+                with self._concurrent_lock:
+                    self._concurrent_count -= 1
 
     def _make_success_response(self, key_name: str, model: str, path: str) -> dict[str, Any]:
         """Create a successful response based on the path."""
