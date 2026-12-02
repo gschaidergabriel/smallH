@@ -1,0 +1,460 @@
+# German -> English lexicon (keys and values are folded and stemmed at load time)
+datenbank	database sql postgres
+abfrage	query sql
+optimieren	optimize performance
+sicherheit	security
+verschluesselung	encryption crypto
+schnittstelle	api interface integration
+fehler	bug error defect
+testen	test testing qa
+test	qa testing
+pruefen	review audit check
+pruefung	review audit check
+bauen	build
+entwickeln	develop engineer
+entwicklung	development engineering
+entwickler	developer engineer
+bereitstellen	deploy deployment release
+automatisieren	automate automation
+automatisierung	automation
+rechnung	invoice billing
+buchhaltung	bookkeeping accounting
+steuer	tax
+steuern	tax
+vertrag	contract legal
+datenschutz	privacy gdpr compliance
+barrierefreiheit	accessibility wcag
+marke	brand branding
+nutzer	user
+benutzer	user
+kunde	customer client
+kunden	customer client
+vorfall	incident
+ausfall	outage incident
+produktionsausfall	outage incident
+lasttest	load performance benchmark
+geheimnis	secret credential
+schluessel	key secret
+karte	map cartography
+karten	map cartography gis
+geodaten	gis spatial geospatial
+bewerbung	resume application recruitment
+lebenslauf	resume cv
+spiel	game
+spiele	game
+leveldesign	level design
+kosten	cost finops
+mobil	mobile app
+priorisieren	prioritize
+zusammenfassen	summarize synthesize
+zusammenfassung	summary synthesis
+rueckmeldung	feedback
+strategie	strategy
+werbung	advertising ppc paid
+suchmaschine	seo search
+kurzvideo	short video tiktok
+statistik	statistics statistical
+hypothese	hypothesis
+stichprobe	sample
+kontrollgruppe	control
+replikation	replication
+aufmerksamkeit	attention workspace
+gedaechtnis	memory
+unsicherheit	uncertainty calibration
+ethik	ethics
+philosophie	philosophy
+angriff	attack
+angreifer	attacker adversary
+schwachstelle	vulnerability weakness
+sicherheitsluecke	vulnerability
+penetrationstest	pentest penetration
+bedrohung	threat
+bedrohungsmodell	threat model
+zugriff	access
+berechtigung	permission authorization
+anmeldung	login authentication
+passwort	password credential
+zertifikat	certificate
+firewall	firewall network
+netzwerk	network
+server	server infrastructure
+container	container docker
+orchestrierung	orchestration kubernetes
+ueberwachung	monitoring observability
+protokoll	log logging
+metrik	metric
+alarm	alert
+rufbereitschaft	oncall sre
+zuverlaessigkeit	reliability sre
+skalierung	scaling scalability
+skalieren	scale
+architektur	architecture
+entwurf	design draft
+konzept	concept design
+umbau	refactor
+refaktorisieren	refactor
+fehlersuche	debugging troubleshooting
+absturz	crash
+speicherleck	memory leak
+nebenlaeufigkeit	concurrency
+rueckwaertskompatibel	backward compatible
+migration	migration
+datenmigration	data migration
+sicherung	backup
+wiederherstellung	recovery restore
+versionierung	versioning git
+quellcode	source code
+codepruefung	code review
+dokumentation	documentation docs
+anleitung	guide tutorial
+schreiben	write writing
+texter	copywriter writer
+text	copy content
+inhalt	content
+redaktion	editorial
+uebersetzung	translation localization
+sprache	language
+lokalisierung	localization
+oberflaeche	ui interface
+benutzeroberflaeche	ui interface
+nutzererlebnis	ux experience
+gestaltung	design
+entwurfsmuster	pattern
+prototyp	prototype
+wireframe	wireframe
+farbe	color
+schrift	typography font
+bild	image
+bilder	image
+grafik	graphic illustration
+animation	animation motion
+video	video
+ton	audio sound
+podcast	podcast audio
+vertrieb	sales
+verkauf	sales
+angebot	proposal quote offer
+verhandlung	negotiation
+kaltakquise	outbound prospecting
+leads	lead prospect
+abschluss	closing close
+kundenservice	support customer service
+kundenbetreuung	support customer success
+beschwerde	complaint
+erstattung	refund
+abonnement	subscription
+preis	pricing price
+preisgestaltung	pricing
+umsatz	revenue
+gewinn	profit
+bilanz	balance accounting
+jahresabschluss	annual accounts
+finanzen	finance
+finanzierung	funding financing
+investor	investor
+haushalt	budget
+budget	budget finance
+prognose	forecast prediction
+risiko	risk
+versicherung	insurance
+pruefer	auditor
+revisionssicher	audit compliance
+einhaltung	compliance
+gesetz	law legal regulation
+recht	law legal
+rechtlich	legal
+anwalt	lawyer legal counsel
+lizenz	license licensing
+urheberrecht	copyright
+marke	trademark brand
+datenanalyse	analytics data analysis
+daten	data
+auswertung	analysis analytics
+bericht	report
+dashboard	dashboard visualization
+visualisierung	visualization chart
+diagramm	chart diagram
+lernen	learning machine
+maschinelles	machine
+modell	model
+training	training
+vorhersage	prediction forecast
+klassifikation	classification
+empfehlung	recommendation
+suche	search retrieval
+abruf	retrieval
+vektor	vector embedding
+einbettung	embedding
+sprachmodell	llm language model
+agent	agent
+agenten	agent
+werkzeug	tool
+werkzeuge	tool
+prompt	prompt
+forschung	research
+studie	study research
+experiment	experiment
+umfrage	survey
+interview	interview
+beobachtung	observation
+auswahl	selection
+vergleich	comparison benchmark
+kausalitaet	causality causal
+korrelation	correlation
+varianz	variance
+regression	regression
+bayes	bayesian
+wahrscheinlichkeit	probability
+unterricht	teaching education
+lehrer	teacher educator
+schueler	student
+kurs	course curriculum
+lehrplan	curriculum
+studium	study academic
+patient	patient health
+gesundheit	health healthcare
+medizin	medical medicine
+arzt	doctor clinician
+therapie	therapy
+ernaehrung	nutrition
+sport	fitness sport
+training	fitness training
+projekt	project
+projektleitung	project management
+planung	planning
+zeitplan	schedule timeline
+meilenstein	milestone
+aufgabe	task
+aufgaben	task
+sprint	sprint agile
+backlog	backlog
+anforderung	requirement
+anforderungen	requirements
+produkt	product
+produktmanagement	product management
+roadmap	roadmap
+kennzahl	kpi metric
+ziel	goal objective
+team	team
+fuehrung	leadership
+personal	hr people staff
+einstellung	hiring recruitment
+mitarbeiter	employee staff
+kuendigung	termination offboarding
+gehalt	salary compensation
+schulung	training onboarding
+einarbeitung	onboarding
+hardware	hardware
+platine	pcb circuit board
+mikrocontroller	microcontroller embedded
+sensor	sensor
+sensoren	sensor
+firmware	firmware embedded
+roboter	robot robotics
+steuerung	control controller
+regelung	control cybernetics
+echtzeit	realtime
+leiterplatte	pcb
+drohne	drone uav
+fahrzeug	vehicle automotive
+auto	car automotive
+energie	energy
+strom	electricity power
+batterie	battery
+solar	solar
+karte	gis
+kartierung	mapping
+luftbild	aerial imagery
+satellit	satellite remote sensing
+koordinaten	coordinates
+raum	spatial space
+raeumlich	spatial
+stadt	city urban
+gebaeude	building
+bau	construction
+architekt	architect
+landwirtschaft	agriculture farming
+umwelt	environment
+klima	climate
+spieleentwicklung	game development
+spielmechanik	game mechanics
+engine	engine
+figur	character
+level	level
+gegner	enemy
+erzaehlung	narrative story
+geschichte	story narrative
+drehbuch	script screenplay
+regie	director
+musik	music
+ton	sound audio
+sozial	social
+netzwerke	social networks
+reichweite	reach growth
+wachstum	growth
+anzeige	ad advertising
+kampagne	campaign
+zielgruppe	audience target
+newsletter	email newsletter
+mail	email
+konversion	conversion
+trichter	funnel
+analyse	analysis analytics
+beratung	consulting advisory
+berater	consultant advisor
+coaching	coaching
+moderation	facilitation
+workshop	workshop
+schlichtung	mediation
+konflikt	conflict
+entscheidung	decision
+bewertung	evaluation assessment rating
+qualitaet	quality
+qualitaetssicherung	quality assurance qa
+abnahme	acceptance
+freigabe	release approval
+leistung	performance
+geschwindigkeit	speed performance
+langsam	slow performance
+schnell	fast performance
+speicher	memory storage
+index	index
+indizes	index
+cache	cache
+zwischenspeicher	cache
+warteschlange	queue
+nachricht	message
+ereignis	event
+strom	stream
+verteilt	distributed
+parallel	parallel concurrency
+thread	thread
+rust	rust
+python	python
+webseite	website web
+webanwendung	webapp web
+frontend	frontend
+backend	backend
+mobilgeraet	mobile device
+bibliothek	library
+abhaengigkeit	dependency
+lieferkette	supply chain
+paket	package
+konfiguration	configuration config
+umgebung	environment
+pipeline	pipeline ci cd
+integration	integration
+kontinuierlich	continuous
+infrastruktur	infrastructure
+wolke	cloud
+kostenoptimierung	finops cost
+terraform	infrastructure iac
+datenmodell	schema data model
+schema	schema
+normalisierung	normalization
+wissen	knowledge
+wissensgraph	knowledge graph
+ontologie	ontology
+semantik	semantics
+sprachverarbeitung	nlp language
+spracherkennung	speech recognition
+bilderkennung	vision recognition
+kamera	camera vision
+wahrnehmung	perception
+bewusstsein	consciousness awareness
+kognition	cognition
+psychologie	psychology
+verhalten	behavior
+emotion	emotion affect
+motivation	motivation
+entscheidungsfindung	decision making
+spieltheorie	game theory
+oekonomie	economics
+markt	market
+wettbewerb	competition competitive
+konkurrenz	competitor competitive
+trend	trend
+nische	niche
+gruendung	startup founding
+unternehmen	company business enterprise
+firma	company business
+geschaeft	business
+orchestrieren	orchestrate orchestrator coordinate
+koordinieren	coordinate orchestrate manage
+auswerten	analyze evaluate synthesis
+ableiten	derive infer
+juristisch	legal law lawyer
+recherchieren	research investigate
+verbessern	improve optimize enhance
+bewachen	guard protect enforce
+ueberwachen	monitor observe
+automatisieren	automate automation
+migrieren	migrate migration
+dokumentieren	document documentation
+schulen	train training teach
+beraten	advise consult consulting
+verhandeln	negotiate negotiation
+vermarkten	market marketing promote
+verkaufen	sell sales
+einstellen	hire recruit
+bewerten	assess evaluate rate
+prognostizieren	forecast predict
+simulieren	simulate simulation
+visualisieren	visualize visualization chart
+modellieren	model modeling
+trainieren	train training
+uebersetzen	translate translation localization
+planen	plan planning schedule
+bauen	build construct implement
+entwickeln	develop engineer build
+testen	test qa quality
+agent	agent agents
+ki	ai artificial intelligence
+kuenstlich	artificial ai
+intelligenz	intelligence ai
+maschinell	machine ml
+lernen	learning learn
+steuer	tax taxes
+buchfuehrung	bookkeeping accounting
+personal	hr people hiring
+vertrieb	sales
+kundendienst	support customer service
+lieferkette	supply chain logistics
+logistik	logistics supply chain
+gesundheit	health healthcare medical
+datenschutz	privacy gdpr compliance
+nachhaltigkeit	sustainability esg
+barrierefreiheit	accessibility
+spiel	game gaming
+bild	image picture visual
+mobil	mobile ios android
+netzwerk	network networking
+schnittstelle	interface api integration
+architektur	architecture architect design
+wartung	maintenance operations
+vorfall	incident
+ausfall	outage incident downtime
+befund	finding result evidence
+einfach	simple basic
+kurzvideo	short video
+interview	interview research user
+persona	persona user research
+kontrolle	control audit
+zufall	random randomization
+zuteilung	assignment allocation
+groesse	size
+auftrag	task order job
+strategie	strategy strategist
+beratung	consulting advisory
+schulung	training workshop
+werbung	advertising ads paid
+anzeige	ad advertisement
+inhalt	content
+redaktion	editorial editor content
+texten	copywriting writer
+schreiben	write writing writer
+lektorat	editing proofreading
+vertrauen	trust
+risiko	risk
+pruefer	auditor reviewer
+gutachten	assessment review audit

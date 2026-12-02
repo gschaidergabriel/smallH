@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/smallh-hash", "crates/smallh-caps", "crates/smallh-connector"]
+members = ["crates/smallh-hash", "crates/smallh-caps", "crates/smallh-connector", "crates/smallh-persona"]
 
 [workspace.package]
 version = "0.1.0"

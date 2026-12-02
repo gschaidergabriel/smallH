@@ -1,0 +1,101 @@
+[
+ {
+  "q": "Native App für iOS und Android entwickeln",
+  "ok": [
+   "engineering/engineering-mobile-app-builder"
+  ]
+ },
+ {
+  "q": "Geodaten auf Karten darstellen Kartografie",
+  "ok": [
+   "gis/gis-cartography-designer"
+  ]
+ },
+ {
+  "q": "Sprint Backlog priorisieren",
+  "ok": [
+   "product/product-sprint-prioritizer"
+  ]
+ },
+ {
+  "q": "Lebenslauf für eine Bewerbung anpassen",
+  "ok": [
+   "specialized/resume-tailor"
+  ]
+ },
+ {
+  "q": "Smart Contract Audit auf Reentrancy",
+  "ok": [
+   "security/security-blockchain-security-auditor"
+  ]
+ },
+ {
+  "q": "Hypothesentest und statistische Auswertung",
+  "ok": [
+   "academic/academic-statistician",
+   "experte/17-statistics"
+  ]
+ },
+ {
+  "q": "LLM Fine-Tuning und Post-Training",
+  "ok": [
+   "engineering/engineering-llm-post-training-engineer"
+  ]
+ },
+ {
+  "q": "Cloud Kosten senken",
+  "ok": [
+   "engineering/engineering-finops-engineer"
+  ]
+ },
+ {
+  "q": "Podcast international aufbauen",
+  "ok": [
+   "marketing/marketing-global-podcast-strategist",
+   "marketing/marketing-podcast-strategist"
+  ]
+ },
+ {
+  "q": "Threat Hunting und Detection Regeln für das SIEM",
+  "ok": [
+   "security/security-threat-detection-engineer"
+  ]
+ },
+ {
+  "q": "Kundenfeedback zusammenfassen",
+  "ok": [
+   "product/product-feedback-synthesizer"
+  ]
+ },
+ {
+  "q": "Support Tickets beantworten",
+  "ok": [
+   "support/support-support-responder",
+   "specialized/customer-service"
+  ]
+ },
+ {
+  "q": "ui components design tokens",
+  "ok": [
+   "design/design-ui-designer"
+  ]
+ },
+ {
+  "q": "Welches Signal gewinnt die Auswahl im Workspace und welche Organe empfangen es",
+  "ok": [
+   "experte/07-workspace"
+  ]
+ },
+ {
+  "q": "Philosophie des Geistes und Forschungsethik",
+  "ok": [
+   "experte/20-ethics"
+  ]
+ },
+ {
+  "q": "Unsicherheit kalibrieren und eigene Fehler vorhersagen",
+  "ok": [
+   "experte/12-metacognition"
+  ]
+ }
+]

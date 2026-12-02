@@ -1,0 +1,138 @@
+[
+ {
+  "q": "Postgres Abfragen sind langsam, Indizes und Query-Plan optimieren",
+  "ok": [
+   "engineering/engineering-database-optimizer"
+  ]
+ },
+ {
+  "q": "Penetrationstest für unsere Web-API durchführen",
+  "ok": [
+   "security/security-penetration-tester"
+  ]
+ },
+ {
+  "q": "Produktionsausfall, wir müssen den Incident koordinieren",
+  "ok": [
+   "engineering/engineering-incident-response-commander",
+   "security/security-incident-responder"
+  ]
+ },
+ {
+  "q": "Landing Page SEO verbessern und Keywords recherchieren",
+  "ok": [
+   "marketing/marketing-seo-specialist"
+  ]
+ },
+ {
+  "q": "Steuern optimieren für ein kleines Unternehmen",
+  "ok": [
+   "finance/finance-tax-strategist"
+  ]
+ },
+ {
+  "q": "React Frontend Komponenten bauen",
+  "ok": [
+   "engineering/engineering-frontend-developer"
+  ]
+ },
+ {
+  "q": "Leveldesign für ein Unity Spiel",
+  "ok": [
+   "game-development/level-designer"
+  ]
+ },
+ {
+  "q": "Rechnungen und Buchhaltung monatlich abschließen",
+  "ok": [
+   "finance/finance-bookkeeper-controller"
+  ]
+ },
+ {
+  "q": "CI/CD Pipeline und Deployment automatisieren",
+  "ok": [
+   "engineering/engineering-devops-automator"
+  ]
+ },
+ {
+  "q": "Code Review eines Pull Requests",
+  "ok": [
+   "engineering/engineering-code-reviewer"
+  ]
+ },
+ {
+  "q": "Nutzerinterviews auswerten und Personas ableiten",
+  "ok": [
+   "design/design-ux-researcher"
+  ]
+ },
+ {
+  "q": "Barrierefreiheit der Website nach WCAG prüfen",
+  "ok": [
+   "testing/testing-accessibility-auditor"
+  ]
+ },
+ {
+  "q": "Verträge juristisch prüfen",
+  "ok": [
+   "specialized/legal-document-review"
+  ]
+ },
+ {
+  "q": "Kurzvideo Strategie für TikTok",
+  "ok": [
+   "marketing/marketing-tiktok-strategist"
+  ]
+ },
+ {
+  "q": "API Keys und Secrets sicher verwalten und rotieren",
+  "ok": [
+   "security/security-secrets-credential-engineer"
+  ]
+ },
+ {
+  "q": "Lasttest und Benchmark der API",
+  "ok": [
+   "testing/testing-performance-benchmarker"
+  ]
+ },
+ {
+  "q": "Firmware für einen Mikrocontroller schreiben",
+  "ok": [
+   "engineering/engineering-embedded-firmware-engineer"
+  ]
+ },
+ {
+  "q": "Corporate Identity und Markenrichtlinien bewachen",
+  "ok": [
+   "design/design-brand-guardian"
+  ]
+ },
+ {
+  "q": "Mehrere KI-Agenten orchestrieren",
+  "ok": [
+   "specialized/agents-orchestrator",
+   "engineering/engineering-multi-agent-systems-architect"
+  ]
+ },
+ {
+  "q": "DSGVO Datenschutz Compliance",
+  "ok": [
+   "specialized/data-privacy-officer",
+   "security/security-compliance-auditor"
+  ]
+ },
+ {
+  "q": "Replikation von Befunden mit einfacheren Modellen prüfen",
+  "ok": [
+   "experte/19-replication"
+  ]
+ },
+ {
+  "q": "Kontrollgruppe Zufallszuteilung Stichprobengröße festlegen",
+  "ok": [
+   "experte/17-statistics",
+   "academic/academic-statistician"
+  ]
+ }
+]
