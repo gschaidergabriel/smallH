@@ -2,6 +2,7 @@
 //! The selector: BM25 over weighted fields + hashed semantics + bilingual expansion + learned
 //! prior per task class, and an MMR team picker. Deterministic: no randomness, no clock.
 
+use crate::dichte::{einheit, Vektoren};
 use crate::stats::Stats;
 use crate::text::{erweitern, tokens};
 use crate::types::{Aufgabe, Profil, Treffer};
@@ -14,6 +15,9 @@ const EXPANSION_GEWICHT: f64 = 0.6;
 /// A best raw cosine below this is "nothing in common", however it normalises.
 const SEM_REF: f64 = 0.35;
 const SEM_MIN: f64 = 0.6;
+/// Weight of the dense (embedding) score in the fused score, and how close in dense rank a pick must be.
+const DICHT_GEWICHT: f64 = 0.3;
+const DICHT_RANG: usize = 8;
 
 struct Dok {
     tf: HashMap<String, f64>,
@@ -36,6 +40,8 @@ pub struct Waehler {
     mittlere_laenge: f64,
     stats: Stats,
     enc: HashEncoder,
+    /// Unit persona vectors aligned to `profile`; empty when no embeddings are loaded.
+    dichte: Vec<Option<Vec<f32>>>,
 }
 
 impl Waehler {
@@ -84,7 +90,52 @@ impl Waehler {
             mittlere_laenge: mittlere_laenge.max(1.0),
             stats,
             enc,
+            dichte: Vec::new(),
         }
+    }
+
+    /// Attach persona embeddings (matched by id); profiles without a vector get no dense support.
+    #[must_use]
+    pub fn mit_vektoren(mut self, v: &Vektoren) -> Waehler {
+        self.dichte = self
+            .profile
+            .iter()
+            .map(|p| {
+                v.ids
+                    .iter()
+                    .position(|i| i == &p.id)
+                    .map(|i| v.v[i].clone())
+            })
+            .collect();
+        self
+    }
+
+    /// Per profile: (dense score normalised between the median and the best, dense rank from 1).
+    fn dichte_werte(&self, q: &[f32]) -> Vec<Option<(f64, usize)>> {
+        let q = einheit(q.to_vec());
+        let cos: Vec<Option<f64>> = self
+            .dichte
+            .iter()
+            .map(|d| {
+                d.as_ref()
+                    .filter(|d| d.len() == q.len())
+                    .map(|d| d.iter().zip(&q).map(|(a, b)| f64::from(a * b)).sum())
+            })
+            .collect();
+        let mut absteigend: Vec<f64> = cos.iter().flatten().copied().collect();
+        absteigend.sort_by(|a, b| b.total_cmp(a));
+        let Some(&top) = absteigend.first() else {
+            return vec![None; cos.len()];
+        };
+        let median = absteigend[absteigend.len() / 2];
+        cos.iter()
+            .map(|c| {
+                c.map(|c| {
+                    let rang = 1 + absteigend.iter().filter(|&&x| x > c).count();
+                    (((c - median) / (top - median).max(1e-9)).max(0.0), rang)
+                })
+            })
+            .collect()
     }
 
     fn idf(&self, term: &str) -> f64 {
@@ -93,7 +144,7 @@ impl Waehler {
         (1.0 + (n - df + 0.5) / (df + 0.5)).ln()
     }
 
-    fn kandidaten(&self, a: &Aufgabe) -> Vec<Kandidat> {
+    fn kandidaten(&self, a: &Aufgabe, anfrage: Option<&[f32]>) -> Vec<Kandidat> {
         let mut q0: Vec<String> = Vec::new();
         for t in tokens(&a.text) {
             if !q0.contains(&t) {
@@ -144,6 +195,9 @@ impl Waehler {
                 )
             })
             .collect();
+        let dicht = anfrage
+            .filter(|_| !self.dichte.is_empty())
+            .map(|q| self.dichte_werte(q));
         let max_bm25 = roh.iter().map(|r| r.0).fold(0.0, f64::max);
         let max_sem = roh.iter().map(|r| r.1).fold(0.0, f64::max).max(SEM_REF);
         let mut aus = Vec::new();
@@ -152,7 +206,9 @@ impl Waehler {
                 if max_bm25 > 0.0 { bm25 / max_bm25 } else { 0.0 },
                 sem / max_sem,
             );
-            if bm25n == 0.0 && semn < SEM_MIN {
+            let dd = dicht.as_ref().and_then(|d| d[idx]);
+            let nah = dd.is_some_and(|(_, r)| r <= DICHT_RANG);
+            if bm25n == 0.0 && semn < SEM_MIN && !nah {
                 continue;
             }
             let p = &self.profile[idx];
@@ -176,7 +232,15 @@ impl Waehler {
             if n > 0.0 {
                 gruende.push(format!("gelernt: {:.0}% n={n:.0}", mittel * 100.0));
             }
-            let score = 0.60 * bm25n + 0.30 * semn + 0.10 * prior;
+            if let Some((_, r)) = dd.filter(|_| nah) {
+                gruende.push(format!("dicht: rang {r}"));
+            }
+            let lexikalisch = 0.60 * bm25n + 0.30 * semn + 0.10 * prior;
+            let score = if dicht.is_some() {
+                (1.0 - DICHT_GEWICHT) * lexikalisch + DICHT_GEWICHT * dd.map_or(0.0, |d| d.0)
+            } else {
+                lexikalisch
+            };
             aus.push(Kandidat {
                 idx,
                 treffer: Treffer {
@@ -197,13 +261,31 @@ impl Waehler {
                 .total_cmp(&x.treffer.score)
                 .then_with(|| x.treffer.id.cmp(&y.treffer.id))
         });
+        // A lexical winner that the embeddings do not back is a likely wrong specialist: abstain.
+        if let (Some(d), Some(erster)) = (&dicht, aus.first()) {
+            if d[erster.idx].is_none_or(|(_, r)| r > DICHT_RANG) {
+                return Vec::new();
+            }
+        }
         aus
     }
 
     /// The best `k` profiles for a task, best first.
     #[must_use]
     pub fn waehle(&self, aufgabe: &Aufgabe, k: usize) -> Vec<Treffer> {
-        self.kandidaten(aufgabe)
+        self.waehle_dicht(aufgabe, k, None)
+    }
+
+    /// Like `waehle`, fused with embeddings when persona vectors and a query vector exist. Returns nothing
+    /// when the lexical winner is not among the dense top ranks (the caller then falls back to a generalist).
+    #[must_use]
+    pub fn waehle_dicht(
+        &self,
+        aufgabe: &Aufgabe,
+        k: usize,
+        anfrage: Option<&[f32]>,
+    ) -> Vec<Treffer> {
+        self.kandidaten(aufgabe, anfrage)
             .into_iter()
             .take(k)
             .map(|c| c.treffer)
@@ -213,7 +295,11 @@ impl Waehler {
     /// A complementary team: greedy MMR over the top candidates (relevance minus similarity to the picked).
     #[must_use]
     pub fn team(&self, aufgabe: &Aufgabe, k: usize) -> Vec<Treffer> {
-        let kand: Vec<Kandidat> = self.kandidaten(aufgabe).into_iter().take(30).collect();
+        let kand: Vec<Kandidat> = self
+            .kandidaten(aufgabe, None)
+            .into_iter()
+            .take(30)
+            .collect();
         let Some(erster) = kand.first() else {
             return Vec::new();
         };

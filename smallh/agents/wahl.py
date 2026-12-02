@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Callable
 
@@ -56,9 +57,26 @@ def _json(text: str) -> dict:
 
 
 def waehle(text: str, k: int = 3, klasse: str | None = None, team: bool = False,
-           stats: Path | None = None, timeout: float = 20.0, runner: Runner | None = None) -> list[dict]:
-    """Rank profiles for a task; returns [{id,name,bereich,score,bm25,semantik,prior,gruende}]."""
+           stats: Path | None = None, timeout: float = 20.0, runner: Runner | None = None,
+           vektor: list[float] | None = None) -> list[dict]:
+    """Rank profiles for a task; returns [{id,name,bereich,score,bm25,semantik,prior,gruende}].
+
+    With a query embedding the selector fuses it with the persona vectors and returns nothing when its
+    lexical winner is not backed by them (the caller then uses a generalist)."""
+    if vektor is None:
+        return _waehle_mit(text, k, klasse, team, stats, timeout, runner, None)
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(vektor, f)
+    try:
+        return _waehle_mit(text, k, klasse, team, stats, timeout, runner, f.name)
+    finally:
+        os.unlink(f.name)
+
+
+def _waehle_mit(text, k, klasse, team, stats, timeout, runner, vektor_datei) -> list[dict]:
     args = ["pick", "--task", text, "-k", str(k), "--json"]
+    if vektor_datei:
+        args += ["--vektor", vektor_datei]
     if klasse:
         args += ["--klasse", klasse]
     if team:

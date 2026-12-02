@@ -28,6 +28,7 @@ fn opt(wurzel: &Path, stats: &Path) -> Optionen {
     Optionen {
         wurzeln: vec![wurzel.to_path_buf()],
         stats: Some(stats.to_path_buf()),
+        vektoren: None,
         json: true,
     }
 }
@@ -70,6 +71,7 @@ fn pick_ranks_the_matching_persona_first_and_unknown_id_exits_3() {
         k: 2,
         klasse: None,
         team: false,
+        vektor: None,
     })
     .expect("pick");
     assert_eq!(treffer["treffer"][0]["id"], "eng/db");
@@ -124,4 +126,56 @@ fn liste_counts_profiles_per_area() {
         (Some(2), Some(2))
     );
     std::fs::remove_dir_all(&w).ok();
+}
+
+#[test]
+fn query_vector_needs_the_persona_vectors_and_cannot_join_team() {
+    assert!(parse(&args("pick --task a --team --vektor v.json")).is_err());
+    let (dir, stats) = (
+        katalog("vek"),
+        std::env::temp_dir().join(format!("st-{}.json", std::process::id())),
+    );
+    let anfrage = dir.join("q.json");
+    std::fs::write(&anfrage, "[1.0, 0.0]").expect("write");
+    let mk = |vektoren: Option<PathBuf>| Befehl::Pick {
+        opt: Optionen {
+            vektoren,
+            ..opt(&dir, &stats)
+        },
+        task: "tune slow SQL queries".into(),
+        k: 1,
+        klasse: None,
+        team: false,
+        vektor: Some(anfrage.display().to_string()),
+    };
+    let (code, _) = ausfuehren(&mk(Some(dir.join("fehlt.json")))).expect_err("no vector file");
+    assert_eq!(code, 1);
+    let ids: Vec<String> = ausfuehren(&Befehl::Pick {
+        opt: opt(&dir, &stats),
+        task: "sql".into(),
+        k: 5,
+        klasse: None,
+        team: false,
+        vektor: None,
+    })
+    .expect("lexical")["treffer"]
+        .as_array()
+        .expect("list")
+        .iter()
+        .map(|t| t["id"].as_str().expect("id").to_owned())
+        .collect();
+    let datei = dir.join("v.json");
+    let vek: Vec<&str> = vec!["[1.0, 0.0]", "[0.0, 1.0]"];
+    std::fs::write(
+        &datei,
+        format!(
+            r#"{{"ids": {ids:?}, "v": [{}]}}"#,
+            vek[..ids.len()].join(",")
+        ),
+    )
+    .expect("write");
+    let v = ausfuehren(&mk(Some(datei))).expect("dense");
+    assert!(v["treffer"][0]["gruende"]
+        .to_string()
+        .contains("dicht: rang"));
 }

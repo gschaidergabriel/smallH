@@ -5,7 +5,9 @@ use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 const STOP: &str = "der die das den dem des ein eine einen einem einer und oder mit fuer von zu zum zur im in am an auf aus bei nach ueber unter vor als wie wir ich du sie es ist sind war wird werden hat haben kann koennen soll muss nicht auch noch nur dann dass wenn aber so mein dein unser unsere \
-    the a an and or of to for with in on at by is are was be been it its this that these those as from we you they he she my our your their can will should must not also just but if then so do does did have has had into about over";
+    the a an and or of to for with in on at by is are was be been it its this that these those as from we you they he she my our your their can will should must not also just but if then so do does did have has had into about over \
+    what which who whom whose how why when where give list name explain describe suggest show tell please max min between difference differences numbered three two one four five concrete sentence sentences short brief simple example examples way ways common \
+    was welche welcher welches wer wo warum wieso weshalb gib nenne erklaere erklaer beschreibe liste unterschied unterschiede zwischen drei zwei eins vier fuenf kurz saetze satz beispiel beispiele bitte";
 
 /// Raw bilingual lexicon: `german<TAB>english english ...` per line.
 const LEXIKON: &str = include_str!("lexikon.tsv");

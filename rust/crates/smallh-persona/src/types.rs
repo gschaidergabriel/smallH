@@ -24,6 +24,22 @@ pub struct Profil {
     pub pfad: String,
 }
 
+impl Profil {
+    /// The text that is embedded for this persona (one authority for `tools/persona_embed.py`).
+    #[must_use]
+    pub fn einbettungstext(&self) -> String {
+        let kopf: String = self.text.chars().take(500).collect();
+        format!(
+            "{}. {} {} {} {}",
+            self.name,
+            self.beschreibung,
+            self.vibe,
+            self.schlagworte.join(" "),
+            kopf
+        )
+    }
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Aufgabe {
     pub text: String,

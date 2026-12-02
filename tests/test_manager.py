@@ -149,3 +149,46 @@ def test_real_selector_binary_chooses_a_database_persona_for_a_sql_task(tmp_path
         ref = con.execute("SELECT persona_ref FROM einsaetze WHERE agent_id=?", (res.agent_id,)).fetchone()[0]
     assert res.ok and "database" in ref
     assert (tmp_path / "persona-stats.json").exists()
+
+
+def selector(log, abstain=False, needs_vectors=False):
+    """Fake selector that records the query vector it received; can abstain or fail when vectors are missing."""
+    def waehle(text, k=3, klasse=None, team=False, stats=None, vektor=None, **_):
+        log.append(vektor)
+        if vektor is not None and needs_vectors:
+            raise RuntimeError("no persona vectors")
+        return [] if vektor is not None and abstain else [{"id": "eng/db"}]
+    return waehle
+
+
+def refs(tmp_path):
+    with sqlite3.connect(tmp_path / "manager.db") as con:
+        return [r[0] for r in con.execute("SELECT persona_ref FROM einsaetze ORDER BY id")]
+
+
+def test_the_query_embedding_reaches_the_selector_and_an_abstaining_selector_means_the_generalist(tmp_path):
+    log = []
+    _, z, m, _ = pick({})
+    mgr = Manager(tmp_path, waehle=selector(log, abstain=True), zeige=z, melde=m, einbetten=lambda t: [1.0, 2.0])
+    assert mgr.einsatz(Conn(), "anything unusual").ok
+    assert log == [[1.0, 2.0]] and refs(tmp_path) == ["generalist"]
+
+
+def test_without_persona_vectors_the_manager_retries_lexically_instead_of_dropping_to_the_generalist(tmp_path):
+    log = []
+    _, z, m, _ = pick({})
+    mgr = Manager(tmp_path, waehle=selector(log, needs_vectors=True), zeige=z, melde=m, einbetten=lambda t: [1.0])
+    assert mgr.einsatz(Conn(), "sql one").ok
+    assert log == [[1.0], None] and refs(tmp_path) == ["eng/db"]
+
+
+def test_a_failing_embedder_is_counted_and_selection_stays_lexical(tmp_path):
+    log = []
+    _, z, m, _ = pick({})
+
+    def kaputt(text):
+        raise RuntimeError("embedding failed on every key: HTTP 429")
+
+    mgr = Manager(tmp_path, waehle=selector(log), zeige=z, melde=m, einbetten=kaputt)
+    assert mgr.einsatz(Conn(), "sql one").ok
+    assert log == [None] and mgr.status()["einbett_fehler"] == 1 and refs(tmp_path) == ["eng/db"]

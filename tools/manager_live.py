@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from smallh.agents.einbetten import Einbetter  # noqa: E402
 from smallh.agents.manager import Manager  # noqa: E402
 from smallh.connector.pool import Connector  # noqa: E402
 
@@ -47,7 +48,7 @@ def main() -> int:
                              "models": [{"id": MODEL, "tags": [], "weight": 1.0, "max_concurrency": 0, "params": {}}]}]}
     conn = Connector(config, environ=env)
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp(prefix="manager-live-"))
-    mgr = Manager(root, modelle=[MODEL])
+    mgr = Manager(root, modelle=[MODEL], einbetten=Einbetter(env).anfrage)
     t0 = time.monotonic()
     for runde in (1, 2):
         before = mgr.status()["agenten"]

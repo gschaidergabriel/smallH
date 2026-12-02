@@ -39,14 +39,14 @@ def _profil_id(persona_ref: str) -> str:
 
 class Manager:
     def __init__(self, root: Path, modelle: list[str] | None = None, max_parallel: int = MAX_PARALLEL,
-                 waehle=wahl.waehle, zeige=wahl.zeige, melde=wahl.melde) -> None:
+                 waehle=wahl.waehle, zeige=wahl.zeige, melde=wahl.melde, einbetten=None) -> None:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.modelle, self.max_parallel = list(modelle or []), max_parallel
-        self._waehle, self._zeige, self._melde = waehle, zeige, melde
+        self._waehle, self._zeige, self._melde, self._einbetten = waehle, zeige, melde, einbetten
         self.stats = self.root / "persona-stats.json"
         self.db = self.root / "manager.db"
-        self._lock, self._belegt, self._melde_fehler = threading.Lock(), set(), 0
+        self._lock, self._belegt, self._melde_fehler, self._dicht_fehler = threading.Lock(), set(), 0, 0
         with self._con() as con:
             con.execute("PRAGMA journal_mode=WAL")
             con.executescript(_SCHEMA)
@@ -62,12 +62,21 @@ class Manager:
 
     # ---- persona and agent choice ---------------------------------------
     def _persona(self, aufgabe: str, klasse: str) -> str:
-        """Best persona id for the task; the generalist when the selector has nothing or fails."""
-        try:
-            treffer = self._waehle(aufgabe, k=1, klasse=klasse, stats=self.stats)
-        except (RuntimeError, OSError):
-            return ALLGEMEIN
-        return treffer[0]["id"] if treffer else ALLGEMEIN
+        """Best persona id for the task; the generalist when the selector has nothing, abstains or fails."""
+        vektor = None
+        if self._einbetten:
+            try:
+                vektor = self._einbetten(aufgabe)
+            except (RuntimeError, OSError):
+                self._dicht_fehler += 1  # lexical ranking still works
+        for v in ([vektor, None] if vektor is not None else [None]):
+            try:
+                treffer = self._waehle(aufgabe, k=1, klasse=klasse, stats=self.stats,
+                                       **({} if v is None else {"vektor": v}))
+            except (RuntimeError, OSError):
+                continue  # e.g. no persona vectors on this machine: retry lexically, else generalist
+            return treffer[0]["id"] if treffer else ALLGEMEIN
+        return ALLGEMEIN
 
     def _profil(self, persona_ref: str, klasse: str) -> Profil:
         pid = _profil_id(persona_ref)
@@ -145,4 +154,5 @@ class Manager:
         with self._lock:
             aktiv = len(self._belegt)
         return {"max_parallel": self.max_parallel, "aktiv": aktiv, "agenten": n_agenten,
-                "einsaetze": einsaetze, "ok": ok, "melde_fehler": self._melde_fehler}
+                "einsaetze": einsaetze, "ok": ok, "melde_fehler": self._melde_fehler,
+                "einbett_fehler": self._dicht_fehler}

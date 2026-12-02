@@ -458,3 +458,173 @@ vertrauen	trust
 risiko	risk
 pruefer	auditor reviewer
 gutachten	assessment review audit
+# Developer vocabulary -> catalogue role words (free-pool draft nemotron-3.5-bolt-e4b, filtered; judged only by the oracle sets in tests/data/persona_allgemein.json)
+acidity	database reliability engineer
+aes	security cloud security architect
+alerting	observability incident response commander
+algorithm	machine learning ai engineer
+android	mobile app builder
+ansible	devops automator automation engineer
+api	engineering api platform engineer
+apm	observability software architect
+architecture	software architect software fundamentals tutor
+asynchronous	frontend developer ui designer
+atomic	concurrency threads
+auth	security identity access engineer
+aws	cloud security architect cloud security architect
+azure	cloud security architect cloud security architect
+backend	engineering backend architect
+bottleneck	performance software architect
+cloud	security cloud security architect
+cluster	devops automator kubernetes engineer
+cname	internet protocols explainer
+cni	devops automator network engineer
+code	engineering code reviewer senior developer
+component	frontend developer ui designer
+concurrency	database reliability engineer
+consumer	engineering backend architect
+containerd	devops automator container engineer
+csrf	security penetration tester
+css	frontend developer ui designer
+cte	database optimizer
+dashboard	observability data visualization engineer
+database	engineering database reliability engineer
+deadlock	database reliability engineer
+deployment	engineering devops automator
+dns	internet protocols explainer
+dnsquery	internet protocols explainer
+docker	devops automator container engineer
+dom	frontend developer ui designer
+domain	knowledge graph engineer software architect
+encryption	security cloud security architect
+endpoint	engineering backend architect
+errorrate	observability data engineer
+etl	data engineering ai data engineer
+event	frontend developer ui designer
+feature	data engineering data engineer
+firewall	network engineer platform engineer
+flexbox	frontend developer ui designer
+flutter	mobile app builder
+foreignkey	database optimizer
+fork	operating systems process
+frontend	engineering frontend developer
+garbage	operating systems data engineer
+gateway	engineering platform engineer
+gcp	cloud security architect cloud security architect
+gitlab	devops automator git workflow master
+go	backend architect software architect
+grafana	devops automator data visualization engineer
+groupby	database optimizer
+hashing	security blockchain security auditor
+having	database optimizer
+heap	operating systems memory
+heapdump	performance backend architect
+helm	devops automator platform engineer
+hmac	security blockchain security auditor
+hook	frontend developer ui designer
+html	frontend developer ui designer
+http	internet protocols explainer
+httpheader	internet protocols explainer
+https	internet protocols explainer
+httpstatus	internet protocols explainer
+idempotency	engineering backend architect
+index	database optimizer
+ingress	devops automator network engineer
+injection	security penetration tester
+io	performance backend architect
+ios	mobile app builder
+ip	internet protocols explainer
+ipc	operating systems network engineer
+isolation	database reliability engineer
+java	software architect senior developer
+javascript	frontend developer ui designer
+jenkins	devops automator devops automator
+join	database optimizer
+jwt	security identity access engineer
+key	security secrets credential engineer
+kubernetes	devops automator platform engineer
+language	software fundamentals tutor senior developer
+latency	database optimizer
+lifecycle	frontend developer ui designer
+loadbalancer	network engineer platform engineer
+lock	concurrency threads
+logging	observability logging data engineer
+memoryleak	operating systems data engineer
+message	engineering platform engineer
+metrics	observability performance sre
+microservice	software architecture backend architect
+mlops	machine learning ai engineer
+mobile	mobile app builder
+mutex	concurrency threads
+nonce	security cloud security architect
+oauth	security identity access engineer
+packet	internet protocols explainer
+pagination	engineering data engineer
+pipeline	data engineering rag pipeline engineer
+pod	devops automator container engineer
+port	internet protocols explainer
+primarykey	database optimizer
+process	operating systems architect
+producer	engineering backend architect
+prometheus	sre devops automator monitoring engineer
+promises	frontend developer ui designer
+props	frontend developer ui designer
+python	python bug reviewer senior developer
+query	database optimizer
+queues	engineering platform engineer
+react	frontend ui designer
+reactnative	mobile app builder
+refactoring	rust refactoring specialist senior developer
+rendering	frontend developer ui designer
+replication	database reliability engineer
+request	internet protocols explainer
+resource	performance backend architect
+response	internet protocols explainer
+rest	engineering backend architect
+retry	performance backend architect
+rollback	database reliability engineer
+rsa	security cloud security architect
+runtime	engineering backend architect software architect
+rust	rust refactoring specialist senior developer
+salt	security blockchain security auditor
+saturation	performance backend architect
+scalability	autonomous optimization architect software architect
+scaling	engineering autonomous optimization architect
+scheduler	operating systems operating systems architect
+schema	database optimizer
+select	database optimizer
+semaphore	concurrency threads
+service	engineering backend architect
+sharding	database optimizer
+sharedmemory	operating systems memory
+socket	internet protocols explainer
+spinlock	concurrency threads
+sql	database optimizer
+ssl	internet protocols explainer
+stack	operating systems memory
+state	frontend developer ui designer
+stateful	engineering backend architect
+stateless	engineering backend architect
+styling	frontend developer ui designer
+subnet	internet protocols explainer
+tcp	internet protocols explainer
+tcphandshake	internet protocols explainer
+tcpwindow	internet protocols explainer
+terraform	devops automator infrastructure engineer
+thread	operating systems concurrency
+threadid	operating systems concurrency
+threadpool	operating systems backend architect
+threadsafety	concurrency threads
+throttling	engineering backend architect
+throughput	engineering backend architect
+tls	internet protocols explainer
+tracing	observability data engineer
+training	machine learning ai engineer
+transaction	database reliability engineer
+typescript	frontend developer software architect
+uptime	observability sre
+vector	data engineering knowledge graph engineer
+versioning	engineering api platform engineer
+vw	database optimizer
+where	database optimizer
+xss	security penetration tester

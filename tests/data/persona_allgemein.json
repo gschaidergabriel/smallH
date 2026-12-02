@@ -1,0 +1,253 @@
+{
+"dev": [
+[
+"Explain in two sentences why a SQL index speeds up a lookup.",
+"engineering-database-optimizer engineering-database-reliability-engineer engineering-backend-architect engineering-data-engineer"
+],
+[
+"Give three concrete SEO improvements for a landing page as a numbered list.",
+"marketing-seo-specialist marketing-aeo-foundations marketing-agentic-search-optimizer marketing-content-creator"
+],
+[
+"What is the difference between a mutex and a semaphore? Max 3 sentences.",
+"engineering-senior-developer engineering-backend-architect engineering-embedded-firmware-engineer engineering-rust-refactoring-specialist",
+"engineering-software-fundamentals-tutor"
+],
+[
+"Name two risks of storing API keys in a git repository and one mitigation.",
+"security-secrets-credential-engineer security-appsec-engineer engineering-git-workflow-master security-architect"
+],
+[
+"Review this Python line for bugs: def f(x=[]): x.append(1); return x",
+"engineering-code-reviewer engineering-senior-developer engineering-minimal-change-engineer",
+"engineering-python-bug-reviewer"
+],
+[
+"Write a one-paragraph incident summary template for a production outage.",
+"engineering-incident-response-commander security-incident-responder scenario-incident-response engineering-sre engineering-technical-writer"
+],
+[
+"Explain a Beta prior for a success rate in Bayesian updating, in 3 sentences.",
+"academic-statistician",
+"academic-bayesian-statistics-explainer"
+],
+[
+"List 3 test cases for a function that parses ISO 8601 dates.",
+"testing-test-automation-engineer testing-api-tester engineering-i18n-engineer engineering-senior-developer",
+"testing-test-case-designer"
+],
+[
+"Suggest 3 headlines for the pricing page of a developer tool.",
+"marketing-content-creator marketing-growth-hacker specialized-developer-advocate marketing-developer-community-builder",
+"marketing-conversion-copywriter"
+],
+[
+"Explain DNS caching and the TTL value in two sentences.",
+"engineering-network-engineer engineering-sre engineering-platform-engineer engineering-devops-automator",
+"engineering-internet-protocols-explainer"
+]
+],
+"holdout": [
+[
+"How do I fix a memory leak in a long-running Node.js service?",
+"engineering-sre engineering-backend-architect engineering-senior-developer testing-performance-benchmarker"
+],
+[
+"Explain the difference between TCP and UDP.",
+"engineering-network-engineer engineering-backend-architect engineering-senior-developer",
+"engineering-internet-protocols-explainer"
+],
+[
+"Write a SQL query that finds duplicate emails in a users table.",
+"engineering-database-optimizer engineering-data-engineer engineering-backend-architect engineering-database-reliability-engineer"
+],
+[
+"How should I structure a REST API for pagination and filtering?",
+"engineering-api-platform-engineer engineering-backend-architect testing-api-tester engineering-senior-developer"
+],
+[
+"What is the best git branching strategy for a team of five?",
+"engineering-git-workflow-master engineering-devops-automator engineering-senior-developer"
+],
+[
+"Why is my Docker container exiting immediately with code 137?",
+"engineering-devops-automator engineering-sre engineering-platform-engineer"
+],
+[
+"Review this code for SQL injection vulnerabilities.",
+"security-appsec-engineer security-penetration-tester engineering-code-reviewer security-ai-generated-code-auditor"
+],
+[
+"Draft a README section explaining how to install and configure our CLI tool.",
+"engineering-technical-writer engineering-developer-tooling-engineer specialized-developer-advocate product-dx-engineer"
+],
+[
+"Suggest a caching strategy to reduce database load on a read-heavy endpoint.",
+"engineering-backend-architect engineering-database-optimizer engineering-sre engineering-platform-engineer"
+],
+[
+"Explain how the OAuth 2.0 authorization code flow works.",
+"engineering-identity-access-engineer security-appsec-engineer security-architect engineering-backend-architect"
+],
+[
+"Wie schreibe ich Unit-Tests fuer eine Funktion, die Rechnungsbetraege rundet?",
+"testing-test-automation-engineer engineering-senior-developer engineering-payments-billing-engineer testing-api-tester",
+"testing-test-case-designer"
+],
+[
+"Was ist der Unterschied zwischen Threads und Prozessen?",
+"engineering-senior-developer engineering-backend-architect engineering-embedded-firmware-engineer engineering-rust-refactoring-specialist",
+"engineering-software-fundamentals-tutor"
+]
+],
+"frisch": [
+[
+"What's the difference between a process and a thread in an operating system?",
+"engineering-software-fundamentals-tutor engineering-senior-developer engineering-backend-architect"
+],
+[
+"Why does my Python function keep appending to the same list between calls?",
+"engineering-python-bug-reviewer engineering-code-reviewer engineering-senior-developer"
+],
+[
+"Explain how HTTPS certificate validation works.",
+"engineering-internet-protocols-explainer security-appsec-engineer security-architect engineering-network-engineer"
+],
+[
+"Write five test cases for a function that converts temperatures between Celsius and Fahrenheit.",
+"testing-test-case-designer testing-test-automation-engineer engineering-senior-developer"
+],
+[
+"Suggest a tagline and three bullet points for the homepage of a password manager.",
+"marketing-conversion-copywriter marketing-content-creator marketing-growth-hacker"
+],
+[
+"How do I design an index for a query filtering by date range and status?",
+"engineering-database-optimizer engineering-database-reliability-engineer engineering-backend-architect engineering-data-engineer"
+],
+[
+"What causes a deadlock and how do I prevent it?",
+"engineering-software-fundamentals-tutor engineering-senior-developer engineering-backend-architect engineering-database-reliability-engineer"
+],
+[
+"Our API returns 500 errors under load; how should I investigate?",
+"engineering-sre engineering-backend-architect engineering-api-platform-engineer engineering-incident-response-commander testing-performance-benchmarker engineering-devops-automator"
+],
+[
+"Explain what a confidence interval is and how it differs from a credible interval.",
+"academic-statistician academic-bayesian-statistics-explainer"
+],
+[
+"Wie funktioniert DNS-Caching und was bewirkt die TTL?",
+"engineering-internet-protocols-explainer engineering-network-engineer engineering-sre"
+],
+[
+"Welche Risiken entstehen, wenn Passwoerter im Quellcode stehen?",
+"security-secrets-credential-engineer security-appsec-engineer security-ai-generated-code-auditor"
+],
+[
+"How can I speed up a slow CI pipeline that runs for 40 minutes?",
+"engineering-devops-automator engineering-platform-engineer engineering-sre engineering-developer-tooling-engineer"
+]
+],
+"final": [
+[
+"Explain the difference between INNER JOIN and LEFT JOIN with an example.",
+"engineering-database-optimizer engineering-data-engineer engineering-backend-architect engineering-database-reliability-engineer"
+],
+[
+"How does the Rust borrow checker prevent data races?",
+"engineering-rust-refactoring-specialist engineering-software-fundamentals-tutor engineering-senior-developer"
+],
+[
+"How do I resolve a git merge conflict safely?",
+"engineering-git-workflow-master engineering-senior-developer"
+],
+[
+"Monolith or microservices for a team of four developers?",
+"engineering-software-architect engineering-backend-architect engineering-platform-engineer"
+],
+[
+"What should a good code review checklist contain?",
+"engineering-code-reviewer engineering-senior-developer engineering-minimal-change-engineer"
+],
+[
+"Explain symmetric versus asymmetric encryption.",
+"security-architect security-appsec-engineer security-secrets-credential-engineer security-cloud-security-architect"
+],
+[
+"How does a load balancer decide which server gets a request?",
+"engineering-network-engineer engineering-sre engineering-platform-engineer engineering-internet-protocols-explainer engineering-backend-architect engineering-software-architect"
+],
+[
+"How do I make a flexbox layout wrap onto multiple lines?",
+"engineering-frontend-developer design-ui-designer engineering-senior-developer"
+],
+[
+"How do I structure logging so that production issues are easy to trace?",
+"engineering-sre engineering-backend-architect engineering-platform-engineer engineering-senior-developer engineering-incident-response-commander"
+],
+[
+"Explain Kubernetes pods versus deployments.",
+"engineering-devops-automator engineering-platform-engineer engineering-sre"
+],
+[
+"What is dependency injection and when is it overkill?",
+"engineering-software-architect engineering-senior-developer engineering-backend-architect"
+],
+[
+"How do I convert a callback-based JavaScript function to use promises?",
+"engineering-frontend-developer engineering-senior-developer"
+]
+],
+"neu": [
+[
+"Why does my regex hang on certain inputs? I suspect catastrophic backtracking.",
+"engineering-senior-developer engineering-code-reviewer engineering-software-fundamentals-tutor"
+],
+[
+"I get a CORS error in the browser when my frontend calls my API. How do I fix it?",
+"engineering-frontend-developer engineering-backend-architect engineering-api-platform-engineer engineering-internet-protocols-explainer engineering-senior-developer"
+],
+[
+"Write a cron expression that runs every 15 minutes on weekdays.",
+"engineering-devops-automator engineering-sre engineering-senior-developer engineering-platform-engineer"
+],
+[
+"How do bloom filters work and when should I use one?",
+"engineering-software-fundamentals-tutor engineering-software-architect engineering-data-engineer engineering-backend-architect engineering-senior-developer"
+],
+[
+"What are the rules of semantic versioning?",
+"engineering-git-workflow-master engineering-mobile-release-engineer engineering-senior-developer engineering-developer-tooling-engineer engineering-devops-automator"
+],
+[
+"What is the difference between Unicode normalization forms NFC and NFD?",
+"engineering-i18n-engineer engineering-senior-developer engineering-software-fundamentals-tutor"
+],
+[
+"Compare token bucket and sliding window algorithms for rate limiting.",
+"engineering-backend-architect engineering-api-platform-engineer engineering-software-architect engineering-sre engineering-platform-engineer"
+],
+[
+"How should we roll out a risky change behind feature flags?",
+"engineering-devops-automator engineering-platform-engineer engineering-software-architect engineering-backend-architect engineering-mobile-release-engineer"
+],
+[
+"How do I run a zero-downtime database migration that renames a column?",
+"engineering-database-reliability-engineer engineering-database-optimizer engineering-devops-automator engineering-backend-architect engineering-sre engineering-data-engineer"
+],
+[
+"My binary search sometimes loops forever or skips the last element. What is wrong?",
+"engineering-software-fundamentals-tutor engineering-senior-developer engineering-python-bug-reviewer engineering-code-reviewer testing-test-case-designer"
+],
+[
+"Wie verhindere ich SQL-Injection in einer Python-Webanwendung?",
+"security-appsec-engineer security-penetration-tester engineering-code-reviewer security-ai-generated-code-auditor engineering-python-bug-reviewer"
+],
+[
+"Warum laedt meine Webseite so langsam und wie messe ich das?",
+"engineering-frontend-developer testing-performance-benchmarker engineering-wordpress-performance engineering-drupal-performance"
+]
+]
+}
